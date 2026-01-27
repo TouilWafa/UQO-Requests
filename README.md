@@ -7,7 +7,7 @@ L'application UQO-Requests répond au besoin de centralisation des demandes inte
 
 L'application suit une architecture client-serveur moderne :
 Frontend (React) : Interface utilisateur dynamique et réactive.
-Backend (Express/Node.js) : API REST gérant la logique d'affaires et la sécurité.
+Backend (Python/Django) : API REST gérant la logique d'affaires et la sécurité.
 Base de données (PostgreSQL) : Persistance des données (Utilisateurs, Demandes, Commentaires).
 
 2.1 Séparation Front/Back (A5.1)
@@ -54,9 +54,73 @@ src/components/Dashboard.jsx : Affichage de la liste des demandes.
 src/components/CreateRequest.jsx : Formulaire de création.
 
 
-.
 ├── backend
 ├── Docs
 ├── frontend
 ├── GUIDE_DECOMPOSITION_TACHES.md
 └── README.md
+
+frontend/src/
+├── api
+├── App.css
+├── App.tsx
+├── assets
+│   └── react.svg
+├── components
+│   ├── common
+│   ├── features
+│   └── layout
+├── contexts
+├── hooks
+├── index.css
+├── main.tsx
+├── pages
+│   ├── auth
+│   ├── dashboard
+│   │   ├── Dashboard.css
+│   │   └── DashboardPage.jsx
+│   └── requests
+│       └── RequestDetailPage.jsx
+├── routes
+├── services
+│   └── mockData.js
+├── types
+└── utils
+
+backend/ # A partir de la semaine 4
+├── manage.py
+├── venv/
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── config/                     
+│   ├── __init__.py
+│   ├── settings.py            
+│   ├── urls.py                  
+│   ├── wsgi.py
+│   └── asgi.py
+├── apps/                         
+│   ├── users/                    
+│   │   ├── models.py             
+│   │   ├── views.py             
+│   │   ├── serializers.py        
+│   │   ├── urls.py              
+│   │   ├── permissions.py       
+│   │   └── migrations/
+│   ├── requests/                 
+│   │   ├── models.py            
+│   │   ├── views.py
+│   │   ├── serializers.py
+│   │   ├── urls.py
+│   │   ├── filters.py             
+│   │   └── migrations/
+│   └── comments/                 
+│       ├── models.py
+│       ├── views.py
+│       ├── serializers.py
+│       ├── urls.py
+│       └── migrations/
+├── core/                         
+│   ├── models.py                 
+│   ├── utils.py                
+    └── exceptions.py            
