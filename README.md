@@ -53,7 +53,8 @@ src/components/InscriptionForm.jsx : Gestion de l'inscription.
 src/components/Dashboard.jsx : Affichage de la liste des demandes.
 src/components/CreateRequest.jsx : Formulaire de création.
 
-
+## Structure du projet
+```
 ├── backend
 ├── Docs
 ├── frontend
@@ -120,7 +121,4 @@ backend/ # A partir de la semaine 4
 │       ├── serializers.py
 │       ├── urls.py
 │       └── migrations/
-├── core/                         
-│   ├── models.py                 
-│   ├── utils.py                
-    └── exceptions.py            
+           

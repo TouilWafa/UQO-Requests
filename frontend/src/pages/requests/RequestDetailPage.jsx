@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { mockRequests } from "../data/mockRequests";
+import { mockRequests } from "../../services/mockData";
 
 export default function RequestDetail() {
   const { id } = useParams();
