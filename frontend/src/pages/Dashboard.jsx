@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { mockRequests } from "../data/mockRequests";
 import "./Dashboard.css";
+import CreateRequest from '../components/CreateRequest';
+import { useState } from 'react';
 
 function statusUI(statut) {
   let dot = "#94a3b8"; 
@@ -21,7 +23,7 @@ export default function Dashboard() {
   const soumise = countByStatus(mockRequests, "soumis");
   const enValidation = countByStatus(mockRequests, "validation");
   const brouillon = countByStatus(mockRequests, "brouillon");
-
+  const [showForm, setShowForm] = useState(false);
   return (
     <div className="u3-page">
       <div className="u3-container">
@@ -55,6 +57,48 @@ export default function Dashboard() {
             <div className="u3-stat">
               <div className="u3-statLabel">Brouillons</div>
               <div className="u3-statValue muted">{brouillon}</div>
+            </div>
+          </div>
+
+          {/* section de formulaire */}
+          <div className="u3-card" style={{ marginTop: '2rem' }}>
+            <div 
+              className="u3-toolbar" 
+              style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center',
+                cursor: 'pointer'
+              }}
+              onClick={() => setShowForm(!showForm)}
+            >
+              <div style={{ 
+                display: 'flex', 
+                alignItems: 'center' 
+              }}>
+                <span style={{ 
+                  marginRight: '10px', 
+                  color: 'var(--accent)', 
+                  fontSize: '16px' 
+                }}>
+                  {showForm ? '▼' : '▶'}
+                </span>
+                <div className="u3-statLabel" style={{ margin: 0 }}>
+                  Créer une nouvelle demande
+                </div>
+              </div>
+              <div className="u3-meta" style={{ color: 'var(--muted)' }}>
+                {showForm ? 'Cliquez pour masquer' : 'Cliquez pour développer'}
+              </div>
+            </div>
+  
+            {/* animation lors de la selection du formulaire */}
+            <div style={{
+              maxHeight: showForm ? '1000px' : '0',
+              overflow: 'hidden',
+              transition: 'max-height 0.3s ease-in-out'
+            }}>
+              {showForm && <CreateRequest />}
             </div>
           </div>
 
