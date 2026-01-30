@@ -1,11 +1,6 @@
 import React, { useState } from 'react';
-import '../pages/Dashboard.css';  // Import the Dashboard styles
 
-interface CreateRequestProps {
-  // Add props if needed
-}
-
-const CreateRequest: React.FC<CreateRequestProps> = () => {
+const CreateRequest: React.FC = () => {
   const [titre, setTitre] = useState('');
   const [description, setDescription] = useState('');
   const [type, setType] = useState('Logiciel');
@@ -31,7 +26,7 @@ const CreateRequest: React.FC<CreateRequestProps> = () => {
   return (
     <div style={{ padding: '24px' }}>
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        {/* Titre Field */}
+        {/*titre*/}
         <div>
           <div className="u3-statLabel" style={{ marginBottom: '8px' }}>
             Titre *
@@ -59,7 +54,7 @@ const CreateRequest: React.FC<CreateRequestProps> = () => {
           />
         </div>
 
-        {/* Description Field */}
+        {/* champ de description */}
         <div>
           <div className="u3-statLabel" style={{ marginBottom: '8px' }}>
             Description *
@@ -88,7 +83,7 @@ const CreateRequest: React.FC<CreateRequestProps> = () => {
           />
         </div>
 
-        {/* Type Field */}
+        {/*type*/}
         <div>
           <div className="u3-statLabel" style={{ marginBottom: '8px' }}>
             Type *
@@ -114,7 +109,7 @@ const CreateRequest: React.FC<CreateRequestProps> = () => {
           </select>
         </div>
 
-        {/* Submit Buttons */}
+        {/*soumission*/}
         <div style={{ 
           display: 'flex', 
           gap: '16px', 
