@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { mockRequests } from "../data/mockRequests";
+import { mockRequests } from "../../services/mockData";
 import "./Dashboard.css";
 
 function statusUI(statut) {
