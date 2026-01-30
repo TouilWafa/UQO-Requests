@@ -23,19 +23,24 @@ export default function Dashboard() {
   const soumise = countByStatus(mockRequests, "soumis");
   const enValidation = countByStatus(mockRequests, "validation");
   const brouillon = countByStatus(mockRequests, "brouillon");
-  const [showForm, setShowForm] = useState(false);
+
   return (
+    
     <div className="u3-page">
       <div className="u3-container">
 
         <div className="u3-header">
-            <h1 className="u3-title">Tableau de bord</h1>
+          
+            <h1 className="u3-title">
+              {isManager ? "Tableau de bord – Gestionnaire" : "Tableau de bord"}</h1>
+
         </div>
 
 
         <div className="u3-card">
           <div className="u3-toolbar">
-            <div className="u3-meta">Mes demandes</div>
+            <div className="u3-meta">
+              {isManager ? "Toutes les demandes" : "Mes demandes"}</div>
           </div>
 
           <div className="u3-stats">
@@ -107,38 +112,50 @@ export default function Dashboard() {
               <thead>
                 <tr>
                   <th>ID</th>
+                  {isManager && <th>Demandeur</th>}
                   <th>Titre</th>
                   <th>Type</th>
                   <th>Statut</th>
                   <th>Date création</th>
                   <th>Dernière modification</th>
                   <th>Action</th>
-                </tr>
+                 </tr>
               </thead>
 
+
               <tbody>
-                {mockRequests.map((req) => {
+                {visibleRequests.map((req) => {
+
                   const { dot } = statusUI(req.statut);
 
                   return (
                     <tr key={req.id}>
                       <td className="u3-id">{req.id}</td>
+
+                       {isManager && (
+                      <td>
+                       <div>{req.ownerName}</div>
+                       <div className="u3-sub">{req.ownerEmail}</div>
+                      </td>
+                     )}
+
                       <td>{req.titre}</td>
                       <td>{req.type}</td>
                       <td>
-                        <span className="u3-chip">
-                          <span className="u3-dot" style={{ background: dot }} />
-                          {req.statut}
-                        </span>
+                       <span className="u3-chip">
+                       <span className="u3-dot" style={{ background: dot }} />
+                     {req.statut}
+                       </span>
                       </td>
                       <td>{req.dateCreation}</td>
                       <td>{req.dateMaj}</td>
                       <td>
                         <Link className="u3-link" to={`/demandes/${req.id}`}>
-                          Voir détails
+                           Voir détails
                         </Link>
                       </td>
-                    </tr>
+</tr>
+
                   );
                 })}
               </tbody>
