@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { mockRequests } from "../../services/mockData";
 import "./Dashboard.css";
-import CreateRequest from '../components/CreateRequest';
+import CreateRequest from '../../components/CreateRequest';
 import { useState } from 'react';
 
 function statusUI(statut) {
