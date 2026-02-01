@@ -1,5 +1,5 @@
 .page-wrapper {
-  width: 100vw;              /* prend tout le viewport */
+  width: 100vw;              
   min-height: 100vh;
   background: #f4f5fb;
   padding: 32px 32px;
@@ -12,7 +12,7 @@
 /* MAIN CONTAINER */
 .request-detail-container {
   width: 100%;
-  max-width: 1400px;         /* mets "none" si tu veux vraiment full full largeur */
+  max-width: 1400px;        
   margin: 0 auto;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
