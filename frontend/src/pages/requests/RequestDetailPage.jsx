@@ -2,13 +2,12 @@ import { Link, useParams } from "react-router-dom";
 import { mockRequests } from "../../services/mockData";
 import "./RequestDetailPage.css";
 
-// Les statuts possibles (en FR, comme dans le mock)
+// Les statuts possibles 
 const STATUS_STEPS = [
   "Brouillon",
   "Soumise",
   "En validation",
-  "Approuvée",
-  "Annulée",
+  "Cloturée"
 ];
 
 // Normalisation des chaînes pour comparaisons / classes CSS
@@ -19,18 +18,16 @@ const normalizeText = (value = "") =>
     .toLowerCase()
     .trim();
 
+// Générer une classe CSS à partir du statut (ex : "En validation" → "en-validation")
+const normalizeStatusClass = (status = "") =>
+  normalizeText(status).replace(/\s+/g, "-");
 
-// Composant principal : RequestDetailPage
+export default function RequestDetailPage({ mode = "utilisateur" }) {
 
-
-export default function RequestDetailPage() {
-  // -----------------------------
-  // 1. Récupération des paramètres / données
-  // -----------------------------
   const { id } = useParams();
-
-  // Recherche de la demande correspondant à l'ID
   const request = mockRequests.find((r) => String(r.id) === String(id));
+
+  const isGestionnaire = mode === "gestionnaire";
 
   // Si la demande n'existe pas : état "not found"
   if (!request) {
@@ -50,7 +47,7 @@ export default function RequestDetailPage() {
     );
   }
 
-  // 2. Logique / comportement (états dérivés, helpers)
+  // 2. Logique / comportement
 
   // Index du statut actuel dans la liste STATUS_STEPS
   const currentIndex = STATUS_STEPS.findIndex(
@@ -65,17 +62,17 @@ export default function RequestDetailPage() {
     return "pending";
   };
 
+  const timelineStatusClass = `timeline-${normalizeStatusClass(
+    request.statut || ""
+  )}`;
 
-  const normalizeStatusClass = (status = "") =>
-    normalizeText(status).replace(/\s+/g, "-");
-
-
-  // 3. Affichage (return JSX)
-
+  // -----------------------------
+  // 3. Affichage
+  // -----------------------------
   return (
     <div className="page-wrapper">
       <div className="request-detail-container">
-        {/* Header */}
+        {/* HEADER : titre + statut*/}
         <header className="request-header">
           <div>
             <p className="request-id">Demande #{request.id}</p>
@@ -98,8 +95,10 @@ export default function RequestDetailPage() {
           </div>
         </header>
 
-          {/* Le timeline */}
-        <section className="card timeline-card">
+        {/* TIMELINE DU STATUT */}
+        <section
+          className={`card timeline-card ${timelineStatusClass}`}
+        >
           <h2 className="section-title">Statut de la demande</h2>
 
           <div className="timeline">
@@ -122,22 +121,20 @@ export default function RequestDetailPage() {
           </div>
         </section>
 
-       {/* Informations grille */}
+        {/* GRILLE 1 : Infos + description*/}
         <div className="grid-2">
-          {/* Informations générales */}
           <section className="card">
             <h2 className="section-title">Informations générales</h2>
-            
+
             <dl className="meta-list">
-              {/*cela nest visible que pour le gestionnaire */ }
-              {/* 
+              {/* Demandeur : visible seulement pour le gestionnaire */}
               {isGestionnaire && (
-              <div className="meta-row">
-                <dt>Demandeur</dt>
-                <dd>{request.demandeur || request.requester || "N/A"}</dd>
-              </div>
+                <div className="meta-row">
+                  <dt>Demandeur</dt>
+                  <dd>{request.demandeur || request.requester || "N/A"}</dd>
+                </div>
               )}
-              */}
+
               <div className="meta-row">
                 <dt>Type</dt>
                 <dd>{request.type || "N/A"}</dd>
@@ -155,7 +152,6 @@ export default function RequestDetailPage() {
             </dl>
           </section>
 
-          {/* Description de la demande */}
           <section className="card">
             <h2 className="section-title">Détails de la demande</h2>
 
@@ -165,7 +161,7 @@ export default function RequestDetailPage() {
           </section>
         </div>
 
-        {/* La box documents et commentaires */}
+        {/*GRILLE 2 : Documents + commentaires*/}
         <div className="grid-2">
           {/* Documents joints */}
           <section className="card">
@@ -198,7 +194,7 @@ export default function RequestDetailPage() {
             )}
           </section>
 
-          {/* section Commentaires */}
+          {/* Commentaires */}
           <section className="card">
             <h2 className="section-title">Commentaires</h2>
 
@@ -229,7 +225,7 @@ export default function RequestDetailPage() {
           </section>
         </div>
 
-        {/* Historique de la demande */}
+        {/*HISTORIQUE*/}
         <section className="card history-card">
           <h2 className="section-title">Historique de la demande</h2>
 
@@ -260,7 +256,7 @@ export default function RequestDetailPage() {
           )}
         </section>
 
-
+        {/*FOOTER*/}
         <div className="footer-actions">
           <Link className="btn secondary" to="/demandes">
             ← Retour à la liste

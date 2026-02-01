@@ -1,5 +1,6 @@
+/* GLOBAL PAGE WRAPPER */
 .page-wrapper {
-  width: 100vw;              
+  width: 100vw;
   min-height: 100vh;
   background: #f4f5fb;
   padding: 32px 32px;
@@ -12,7 +13,7 @@
 /* MAIN CONTAINER */
 .request-detail-container {
   width: 100%;
-  max-width: 1400px;        
+  max-width: 1400px;
   margin: 0 auto;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
@@ -91,14 +92,17 @@
   border-color: #bbf7d0;
 }
 
-.status-annulee {
+.status-annulee,
+.status-rejetee {
   background: #fef2f2;
   color: #b91c1c;
   border-color: #fecaca;
 }
 
-/* Fallback générique si un statut ne matche pas */
-[class^="status-"]:not(.status-brouillon):not(.status-soumise):not(.status-en-validation):not(.status-approuvee):not(.status-annulee) {
+/* Fallback générique */
+[class^="status-"]:not(.status-brouillon):not(.status-soumise):not(
+    .status-en-validation
+  ):not(.status-approuvee):not(.status-annulee):not(.status-rejetee) {
   background: #e5e7eb;
   color: #374151;
   border-color: #d1d5db;
@@ -189,7 +193,7 @@
   z-index: 0;
 }
 
-/* États de la timeline */
+/* États de base de la timeline */
 .timeline-step.completed .timeline-dot {
   background: #16a34a;
   border-color: #16a34a;
@@ -208,6 +212,26 @@
 .timeline-label {
   font-size: 12px;
   color: #4b5563;
+}
+
+/* =========================
+   TIMELINE - COULEURS METIER
+   ========================= */
+
+/* DEMANDE APPROUVÉE → timeline verte */
+.timeline-approuvee .timeline-step .timeline-dot,
+.timeline-approuvee .timeline-step .timeline-line {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+/* DEMANDE ANNULÉE / REJETÉE → timeline rouge */
+.timeline-annulee .timeline-step .timeline-dot,
+.timeline-annulee .timeline-step .timeline-line,
+.timeline-rejetee .timeline-step .timeline-dot,
+.timeline-rejetee .timeline-step .timeline-line {
+  background: #dc2626;
+  border-color: #dc2626;
 }
 
 /* LISTE MÉTA */
@@ -327,12 +351,6 @@
   color: #4b5563;
 }
 
-/* TEXTE GRIS */
-.muted {
-  font-size: 13px;
-  color: #9ca3af;
-}
-
 /* HISTORIQUE */
 .history-card {
   margin-top: 18px;
@@ -405,6 +423,11 @@
   color: #4b5563;
 }
 
+/* TEXTE GRIS */
+.muted {
+  font-size: 13px;
+  color: #9ca3af;
+}
 
 /* FOOTER ACTIONS */
 .footer-actions {
