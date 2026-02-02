@@ -22,12 +22,12 @@ const normalizeText = (value = "") =>
 const normalizeStatusClass = (status = "") =>
   normalizeText(status).replace(/\s+/g, "-");
 
-export default function RequestDetailPage({ mode = "utilisateur" }) {
+export default function RequestDetailPage() {
 
   const { id } = useParams();
   const request = mockRequests.find((r) => String(r.id) === String(id));
-
-  const isGestionnaire = mode === "gestionnaire";
+  const role = localStorage.getItem("role") || "user"; // "user" | "manager"
+  const isGestionnaire = role === "manager";
 
   // Si la demande n'existe pas : état "not found"
   if (!request) {
@@ -75,7 +75,7 @@ export default function RequestDetailPage({ mode = "utilisateur" }) {
         {/* HEADER : titre + statut*/}
         <header className="request-header">
           <div>
-            <p className="request-id">Demande #{request.id}</p>
+            <p className="request-id">Demande #{request.requester}</p>
 
             <h1 className="request-title">
               {request.titre || request.title || "Sans titre"}
