@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "./Login.css";// importation de le feuille de style
-
+import { Link } from "react-router-dom";
 import { mockUsers } from "../services/mockUsers";
 
 function App() {
@@ -100,7 +100,7 @@ function App() {
         {/* Lien S'inscrire (redirection vers la page d'inscription) */}
         <div className="links">
           
-          <a href="#">Pas encore de compte ? S’inscrire</a> 
+          <Link to="/inscription">Pas encore de compte ? S’inscrire</Link>
         </div>
       </form>
     </div>

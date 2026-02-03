@@ -49,6 +49,7 @@ export default function Dashboard() {
   const cloturees = countByStatus(visibleRequests, "clotur");
   const brouillons = countByStatus(visibleRequests, "brouillon");
 
+
   const demandesATraiter = soumises + enValidation;
   const demandesTraitees = cloturees;
 
@@ -61,7 +62,6 @@ export default function Dashboard() {
     <div className="u3-page">
       <div className="u3-container">
         <div className="u3-header">
-          <div className="u3-welcome">Bienvenue, {currentUser.nom} !</div>
           <h1 className="u3-title">
             {isManager ? "Tableau de bord – Gestionnaire" : "Tableau de bord"}
           </h1>
