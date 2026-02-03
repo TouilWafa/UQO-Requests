@@ -1,33 +1,26 @@
-import { Routes, Route } from 'react-router-dom';
-import Signup from "./pages/Signup";
+import { Routes, Route, Navigate } from "react-router-dom";
+import Home from "./pages/home/home.jsx";
+import Login from "./pages/Login.jsx";
+import Inscription from "./pages/inscription/Inscription.jsx";
+import Dashboard from "./pages/Dashboard/DashboardPage.jsx";
+import RequestDetail from "./pages/requests/RequestDetailPage.jsx";
 
-// Composants simples (peuvent être déplacés dans des fichiers séparés)
-function Accueil() {
-  return (
-    <div style={{ padding: '2rem' }}>
-      <h1>Accueil</h1>
-      <p>Ceic est une page d'accueil provisoire.</p>
-    </div>
-  );
-}
-
-function Dashboard() {
-  return (
-    <div style={{ padding: '2rem' }}>
-      <h1>Dashboard</h1>
-      <p>Espace utilisateur sécurisé.</p>
-    </div>
-  );
-}
-
-function App() {
+export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Accueil />} />
-      <Route path="/signup" element={<Signup />} />
+      {/* HOME PREMIÈRE PAGE */}
+      <Route path="/" element={<Home />} />
+      
+      {/* Auth */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/inscription" element={<Inscription />} />  {/* U1.2 validation */}
+      
+      {/* Protected */}
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/demandes/:id" element={<RequestDetail />} />
+      
+      {/* Catch-all → Home */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
-
-export default App;

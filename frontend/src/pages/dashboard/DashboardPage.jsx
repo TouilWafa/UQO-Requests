@@ -1,0 +1,235 @@
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { mockRequests } from "../../services/mockData";
+import CreateRequest from "../../components/CreateRequest";
+import "./Dashboard.css";
+
+function statusUI(statut) {
+  let dot = "#94a3b8";
+  const s = (statut || "").trim().toLowerCase();
+
+  if (s.includes("soumis")) dot = "#16a34a";
+  else if (s.includes("validation")) dot = "#f59e0b";
+  else if (s.includes("brouillon")) dot = "#64748b";
+  else if (s.includes("clotur")) dot = "rgb(237, 12, 12)";
+
+  return { dot };
+}
+
+const countByStatus = (items, keyword) =>
+  items.filter((x) => (x.statut || "").toLowerCase().includes(keyword)).length;
+
+export default function Dashboard() {
+  const [showForm, setShowForm] = useState(false);
+  const navigate = useNavigate();
+
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!currentUser) {
+    window.location.href = "/login";
+    return null;
+  }
+
+  const isManager = currentUser.role === "gestionnaire";
+  const [requests] = useState(mockRequests);
+
+  const normalize = (v) => (v || "").toString().trim().toLowerCase();
+
+  const visibleRequestsBase = isManager
+    ? requests
+    : requests.filter(
+        (r) => normalize(r.requesterEmail) === normalize(currentUser.email)
+      );
+
+  const visibleRequests = isManager
+    ? visibleRequestsBase.filter((r) => !normalize(r.statut).includes("brouillon"))
+    : visibleRequestsBase;
+
+  const soumises = countByStatus(visibleRequests, "soumis");
+  const enValidation = countByStatus(visibleRequests, "validation");
+  const cloturees = countByStatus(visibleRequests, "clotur");
+  const brouillons = countByStatus(visibleRequests, "brouillon");
+
+  const demandesATraiter = soumises + enValidation;
+  const demandesTraitees = cloturees;
+
+  const handleLogout = () => {
+    localStorage.removeItem("currentUser");
+    navigate("/login");
+  };
+
+  return (
+    <div className="u3-page">
+      <div className="u3-container">
+        <div className="u3-header">
+          <div className="u3-welcome">Bienvenue, {currentUser.nom} !</div>
+          <h1 className="u3-title">
+            {isManager ? "Tableau de bord – Gestionnaire" : "Tableau de bord"}
+          </h1>
+        </div>
+      </div>
+
+      <div className="u3-pageContent">
+        <div className="u3-layout">
+          <section className="u3-mainCol">
+
+            {!isManager && (
+              <div className="u3-innerCard">
+                <div
+                  className="u3-toolbar"
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    cursor: "pointer",
+                  }}
+                  onClick={() => setShowForm(!showForm)}
+                >
+                  <div style={{ display: "flex", alignItems: "center" }}>
+                    <span
+                      style={{
+                        marginRight: "10px",
+                        color: "var(--accent)",
+                        fontSize: "16px",
+                      }}
+                    >
+                      {showForm ? "▼" : "▶"}
+                    </span>
+                    <div className="u3-statLabel" style={{ margin: 0 }}>
+                      Créer une nouvelle demande
+                    </div>
+                  </div>
+                  <div className="u3-meta" style={{ color: "var(--muted)" }}>
+                    {showForm ? "Cliquez pour masquer" : "Cliquez pour développer"}
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    maxHeight: showForm ? "1000px" : "0",
+                    overflow: "hidden",
+                    transition: "max-height 0.3s ease-in-out",
+                  }}
+                >
+                  {showForm && <CreateRequest />}
+                </div>
+              </div>
+            )}
+
+            <div className="u3-sectionHead">
+              <div className="u3-sectionTitle">
+                {isManager ? "Toutes les demandes" : "Mes demandes"}
+              </div>
+            </div>
+
+            <div className="u3-kpiRow">
+              {isManager ? (
+                <>
+                  <div className="u3-kpiCard">
+                    <div className="u3-statLabel">Demandes à traiter</div>
+                    <div className="u3-statValue closed">{demandesATraiter}</div>
+                  </div>
+                  <div className="u3-kpiCard">
+                    <div className="u3-statLabel">Demandes traitées</div>
+                    <div className="u3-statValue success">{demandesTraitees}</div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="u3-kpiCard">
+                    <div className="u3-statLabel">Soumises</div>
+                    <div className="u3-statValue success">{soumises}</div>
+                  </div>
+                  <div className="u3-kpiCard">
+                    <div className="u3-statLabel">En validation</div>
+                    <div className="u3-statValue warn">{enValidation}</div>
+                  </div>
+                  <div className="u3-kpiCard">
+                    <div className="u3-statLabel">Brouillons</div>
+                    <div className="u3-statValue muted">{brouillons}</div>
+                  </div>
+                  <div className="u3-kpiCard">
+                    <div className="u3-statLabel">Clôturées</div>
+                    <div className="u3-statValue closed">{cloturees}</div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="u3-innerCard u3-tableWrap">
+              <table className="u3-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    {isManager && <th>Demandeur</th>}
+                    <th>Titre</th>
+                    <th>Type</th>
+                    <th>Statut</th>
+                    <th>Date création</th>
+                    <th>Dernière modification</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {visibleRequests.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={isManager ? 8 : 7}
+                        style={{
+                          padding: "24px",
+                          textAlign: "center",
+                          color: "var(--muted)",
+                        }}
+                      >
+                        <div style={{ fontWeight: 600, marginBottom: 6 }}>
+                          Aucune demande à afficher
+                        </div>
+                        <div style={{ fontSize: 14 }}>
+                          {isManager
+                            ? "Il n’y a actuellement aucune demande dans le système."
+                            : "Vous n’avez aucune demande pour le moment."}
+                        </div>
+                      </td>
+                    </tr>
+                  ) : (
+                    visibleRequests.map((req) => {
+                      const { dot } = statusUI(req.statut);
+
+                      return (
+                        <tr key={req.id}>
+                          <td className="u3-id">{req.id}</td>
+
+                          {isManager && (
+                            <td>
+                              <div>{req.requester || "—"}</div>
+                            </td>
+                          )}
+
+                          <td>{req.titre}</td>
+                          <td>{req.type}</td>
+                          <td>
+                            <span className="u3-chip">
+                              <span className="u3-dot" style={{ background: dot }} />
+                              {req.statut}
+                            </span>
+                          </td>
+                          <td>{req.dateCreation}</td>
+                          <td>{req.dateMaj}</td>
+                          <td>
+                            <Link className="u3-link" to={`/demandes/${req.id}`}>
+                              Voir détails
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
