@@ -76,7 +76,7 @@ export default function RequestDetailPage() {
         {/* HEADER : titre + statut*/}
         <header className="request-header">
           <div>
-            <p className="request-id">Demande #{request.requester}</p>
+            <p className="request-id">Demande #{request.id}</p>
 
             <h1 className="request-title">
               {request.titre || request.title || "Sans titre"}

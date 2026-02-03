@@ -26,14 +26,6 @@
   margin-bottom: 12px;
 }
 
-.u3-welcome{
-  font-size: clamp(28px, 3.2vw, 44px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin: 0 0 6px 0;
-  color: var(--text);
-}
-
 .u3-title{
   margin: 0;
   font-size: clamp(20px, 2.2vw, 30px);

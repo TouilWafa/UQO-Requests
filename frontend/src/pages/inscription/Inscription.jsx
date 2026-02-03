@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './Inscription.css'; 
+import { Link } from "react-router-dom";
+
 
 function Inscription() {
   const [formData, setFormData] = useState({
@@ -174,9 +176,11 @@ function Inscription() {
           </button>
           
           <div className="login-link">
+            <Link to="/login"> 
             <button type="button" className="login-link-btn">
               Déjà un compte ?
-            </button>
+              </button>
+            </Link>
           </div>
         </form>
       </div>
