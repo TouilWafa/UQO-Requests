@@ -1,17 +1,8 @@
 import React, { useState } from "react";
-
-import "./Login.css";// importation de le feuille de style
-import { Link } from "react-router-dom";
-import { mockUsers } from "../services/mockUsers";
-
-
-import "./Login.css";
-import { useNavigate, Link } from "react-router-dom";
-
-
-
-function App() 
-  const navigate = useNavigate(); 
+import { Link, useNavigate } from "react-router-dom";
+import "./Login.css"; 
+function Login() {
+  const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +13,8 @@ function App()
     let valid = true;
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
- const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
+    const passwordRegex =
+      /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
 
     if (!email) {
       setErrorEmail("Veuillez remplir le champ Email");
@@ -38,7 +30,13 @@ function App()
       setErrorPassword("Veuillez remplir le champ Mot de passe");
       valid = false;
     } else if (!passwordRegex.test(password)) {
-      setErrorPassword("Mot de passe incorrect");
+      setErrorPassword(
+        "Le mot de passe doit contenir au moins :\n" +
+        "- 8 caractères\n" +
+        "- 1 lettre majuscule\n" +
+        "- 1 chiffre\n" +
+        "- 1 caractère spécial (ex: !@#$%^&*)"
+      );
       valid = false;
     } else {
       setErrorPassword("");
@@ -48,14 +46,12 @@ function App()
   };
 
   const handleSubmit = (e) => {
-  e.preventDefault();
-  if (validate()) {
-    
-    
-    navigate("/dashboard"); 
-  }
-};
-
+    e.preventDefault();
+    if (validate()) {
+     
+      navigate("/dashboard"); 
+    }
+  };
 
   return (
     <div className="container">
@@ -79,7 +75,11 @@ function App()
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {errorPassword && <p className="error">{errorPassword}</p>}
+          {errorPassword && (
+            <p className="error" style={{ whiteSpace: "pre-line" }}>
+              {errorPassword}
+            </p>
+          )}
         </div>
 
         <div className="button-container">
@@ -89,18 +89,11 @@ function App()
         </div>
 
         <div className="links">
-<<<<<<< HEAD
-          
           <Link to="/inscription">Pas encore de compte ? S’inscrire</Link>
         </div>
-=======
-  <Link to="/inscription">Pas encore de compte ? S’inscrire</Link>
-</div>
-
->>>>>>> a6206f2 (Migration TypeScript vers JavaScript + correction routing login/inscription/dashboard)
       </form>
     </div>
   );
 }
 
-export default App;
+export default Login;
