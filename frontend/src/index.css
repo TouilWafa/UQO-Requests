@@ -3,7 +3,6 @@
   line-height: 1.5;
   font-weight: 400;
 
-  /* Keep it clean: no forced dark-mode base */
   color: #1b2430;
   background-color: #f6f8fb;
 
@@ -13,7 +12,6 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Links (optional) */
 a {
   font-weight: 500;
   color: #1f5fbf;
@@ -23,11 +21,12 @@ a:hover {
   text-decoration: underline;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
 }
 
-/* ✅ IMPORTANT: remove Vite template centering */
 body {
   margin: 0;
   min-width: 320px;
@@ -40,7 +39,6 @@ body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
 }
 
-/* ✅ IMPORTANT: ensure root is not capped */
 #root {
   width: 100%;
   height: 100%;
@@ -49,7 +47,6 @@ body {
   text-align: left;
 }
 
-/* Buttons (optional) */
 button {
   border-radius: 10px;
   border: 1px solid #e5e9f2;
