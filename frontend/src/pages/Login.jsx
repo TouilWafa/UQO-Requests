@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import "./Login.css";// importation de le feuille de style
 
+import { mockUsers } from "../services/mockUsers";
+
 function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,12 +42,26 @@ function App() {
   };
 
   // si l'utilisateur soumet le formulaire avec tous les champs valides (ultimement il sera redirigé vers le tableau de bord de notre application) 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e) => { 
     e.preventDefault();
-    if (validate()) {
-      alert("Formulaire valide !");
+    if (!validate()) return;
+    const user = mockUsers.find(
+      (u) => u.email.trim().toLowerCase() === email.trim().toLowerCase() && u.motDePasse === password
+    );
+    if (!user) {
+      setErrorPassword("Email ou mot de passe incorrect");
+      return;
     }
-  };
+    const publicUser = { email: user.email, nom: user.nom, role: user.role };
+
+    localStorage.setItem("currentUser", JSON.stringify(publicUser));
+    setErrorEmail("");
+    setErrorPassword("");
+
+  // Redirection vers le tableau de bord
+  window.location.href = "/dashboard";
+};
+
 // formatage du formulaire
   return (
     <div className="container">

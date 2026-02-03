@@ -1,7 +1,8 @@
 export const mockRequests = [
   {
     id: "DEM-001",
-    requester: "ID_demandeur1",
+    requester: "Demandeur 1",
+    requesterEmail: "demandeur1@exemple.ca",
     titre: "Licence pour un logiciel",
     type: "Logiciel",
     statut: "Soumise",
@@ -30,7 +31,8 @@ export const mockRequests = [
   },
   {
     id: "DEM-002",
-    requester: "ID_demandeur1",
+    requester: "Demandeur 1",
+    requesterEmail: "demandeur1@exemple.ca",
     titre: "Louer un matériel du laboratoire",
     type: "Approvisionnement",
     statut: "En validation",
@@ -40,7 +42,8 @@ export const mockRequests = [
   },
   {
     id: "DEM-003",
-    requester: "ID_demandeur1",
+    requester: "Demandeur 1",
+    requesterEmail: "demandeur1@exemple.ca",
     titre: "Remboursement des frais",
     type: "Remboursement",
     statut: "Brouillon",
@@ -50,20 +53,22 @@ export const mockRequests = [
   },
    {
     id: "DEM-004",
-    requester: "ID_demandeur1",
+    requester: "Demandeur 1",
+    requesterEmail: "demandeur1@exemple.ca",
     titre: "Demande de ressources pédagogiques",
     type: "Bibliothèque",
-    statut: "Rejetée",
+    statut: "Cloturée",
     dateCreation: "2026-01-20",
     dateMaj: "2026-01-20",
     Historique : []
   },
     {
     id: "DEM-005",
-    requester: "ID_demandeur5",
+    requester: "Alex",
+    requesterEmail: "alex.demandeur@exemple.ca",
     titre: "Demande de renseigements",
-    type: "Immigrationl",
-    statut: "Approuvée",
+    type: "Immigration",
+    statut: "Cloturée",
     dateCreation: "2026-01-10",
     dateMaj: "2026-01-12",
     historique: [
