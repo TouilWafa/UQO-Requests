@@ -26,8 +26,9 @@ export default function RequestDetailPage() {
 
   const { id } = useParams();
   const request = mockRequests.find((r) => String(r.id) === String(id));
-  const role = localStorage.getItem("role") || "user"; // "user" | "manager"
-  const isGestionnaire = role === "manager";
+
+  const role = localStorage.getItem("role") || "user"; // "user" | "gestionnaire"
+  const isGestionnaire = role === "gestionnaire";
 
   // Si la demande n'existe pas : état "not found"
   if (!request) {
@@ -258,7 +259,7 @@ export default function RequestDetailPage() {
 
         {/*FOOTER*/}
         <div className="footer-actions">
-          <Link className="btn secondary" to="/demandes">
+          <Link className="btn secondary" to="/dashboard">
             ← Retour à la liste
           </Link>
         </div>
