@@ -57,22 +57,27 @@ function Inscription() {
   }
 
   function handleSubmit(e) {
-    e.preventDefault();
-    setLoading(true);
-    
+  e.preventDefault();
+  setLoading(true);
+  setSubmitError(null);
+
+  try {
     if (errors.length > 0) {
-      setSubmitError('Corrigez les erreurs avant envoi');
-      setLoading(false);
-      return;
+      throw new Error("Corrigez les erreurs avant envoi");
     }
-    
-    // Frontend success
+
+    // Succès frontend only
     setTimeout(() => {
       console.log("Inscription frontend:", formData);
       alert(`✅ Bienvenue ${formData.prenom} ! (Frontend only)`);
       setLoading(false);
     }, 1000);
+
+  } catch (error) {
+    setSubmitError(error.message);
+    setLoading(false);
   }
+}
 
   return (
     <div className="page-wrapper">
