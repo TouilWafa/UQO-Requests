@@ -13,13 +13,17 @@ export default function Layout({ children }) {
   return (
     <div className="app-shell">
       <header className="app-header">
+  <div className="app-brand">UQO-REQUESTS</div>
 
-        <div className="app-user">{currentUser?.nom || ""}</div>
+  <div className="app-header-right">
+    <div className="app-user">{currentUser?.nom || ""}</div>
 
-        <button className="app-logout" onClick={handleLogout}>
-          Se déconnecter
-        </button>
-      </header>
+    <button className="app-logout" onClick={handleLogout}>
+      Se déconnecter
+    </button>
+  </div>
+</header>
+
 
       <main className="app-content">{children}</main>
 

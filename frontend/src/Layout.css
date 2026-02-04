@@ -15,13 +15,12 @@
   top: 0;
   z-index: 1000;
 
-  color: #fff;
-  padding: 12px 18px;
-
   display: flex;
   align-items: center;
-  justify-content: flex-end; 
-  gap: 14px;       
+  justify-content: space-between; 
+
+  padding: 12px 18px;
+  color: #fff;
 }
 
 
@@ -84,3 +83,19 @@
   color: #fff;
   text-decoration: underline;
 }
+
+.app-brand {
+  font-size: 1.5rem;              
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-family: "Impact", "Arial Black", "Montserrat", sans-serif;
+}
+
+.app-header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px; 
+}
+
+

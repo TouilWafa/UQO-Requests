@@ -254,11 +254,11 @@
   font-size: 14px;
   border-radius: 10px;
 
-  border: 1px solid #e5e9f2;
-  background-color: #f1f3f5;
+  border: 1px solid #cecece;
+  background-color: hsl(240, 7%, 97%);
 
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
 }
 
 
