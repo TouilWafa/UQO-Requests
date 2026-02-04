@@ -235,3 +235,35 @@
   font-weight: 800;
 }
 
+
+.u3-filterBar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+
+  width: fit-content;      
+  margin-left: auto;       
+  margin-bottom: 16px;
+}
+
+.u3-search {
+  height: 38px;
+  line-height: 38px; 
+  padding: 0 15px;
+  font-size: 14px;
+  border-radius: 10px;
+
+  border: 1px solid #e5e9f2;
+  background-color: #f1f3f5;
+
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+
+.u3-search:focus{
+  border-color: #1f5fbf;
+  box-shadow: 0 0 0 3px rgba(31, 95, 191, 0.15);
+  outline: none;
+}
