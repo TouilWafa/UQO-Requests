@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css"; 
+import { mockUsers } from "../services/mockUsers";
 function Login() {
   const navigate = useNavigate();
 
@@ -45,13 +46,26 @@ function Login() {
     return valid;
   };
 
-  const handleSubmit = (e) => {
+    const handleSubmit = (e) => { 
     e.preventDefault();
-    if (validate()) {
-     
-      navigate("/dashboard"); 
+    if (!validate()) return;
+    const user = mockUsers.find(
+      (u) => u.email.trim().toLowerCase() === email.trim().toLowerCase() && u.motDePasse === password
+    );
+    if (!user) {
+      setErrorPassword("Email ou mot de passe incorrect");
+      return;
     }
-  };
+    const publicUser = { email: user.email, nom: user.nom, role: user.role };
+
+    localStorage.setItem("currentUser", JSON.stringify(publicUser));
+    setErrorEmail("");
+    setErrorPassword("");
+
+  // Redirection vers le tableau de bord
+  window.location.href = "/dashboard";
+    }
+
 
   return (
     <div className="container">
