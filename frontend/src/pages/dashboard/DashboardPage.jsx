@@ -23,6 +23,9 @@ export default function Dashboard() {
   const [showForm, setShowForm] = useState(false);
   const navigate = useNavigate();
 
+  const [q, setQ] = useState("");
+  const [statusFilter, setStatusFilter] = useState("tous");
+
   const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
   if (!currentUser) {
     window.location.href = "/login";
@@ -34,21 +37,48 @@ export default function Dashboard() {
 
   const normalize = (v) => (v || "").toString().trim().toLowerCase();
 
+  const matchesQuery = (r) => {
+    const needle = normalize(q);
+    if (!needle) return true;
+
+    return (
+      normalize(r.id).includes(needle) ||
+      normalize(r.titre).includes(needle) ||
+      normalize(r.type).includes(needle) ||
+      normalize(r.statut).includes(needle) ||
+      (isManager && normalize(r.requester).includes(needle))
+    );
+  };
+
+  const matchesStatus = (r) => {
+    const s = normalize(r.statut);
+    if (statusFilter === "tous") return true;
+    if (statusFilter === "ouvert") return !s.includes("clotur"); // open = not closed
+    if (statusFilter === "cloture") return s.includes("clotur");
+    if (statusFilter === "brouillon") return s.includes("brouillon");
+    return true;
+  };
+
   const visibleRequestsBase = isManager
     ? requests
     : requests.filter(
-        (r) => normalize(r.requesterEmail) === normalize(currentUser.email)
+        (r) => normalize(r.requesterEmail) === normalize(currentUser.email),
       );
 
   const visibleRequests = isManager
-    ? visibleRequestsBase.filter((r) => !normalize(r.statut).includes("brouillon"))
+    ? visibleRequestsBase.filter(
+        (r) => !normalize(r.statut).includes("brouillon"),
+      )
     : visibleRequestsBase;
+
+  const tableRequests = visibleRequests.filter(
+    (r) => matchesQuery(r) && matchesStatus(r),
+  );
 
   const soumises = countByStatus(visibleRequests, "soumis");
   const enValidation = countByStatus(visibleRequests, "validation");
   const cloturees = countByStatus(visibleRequests, "clotur");
   const brouillons = countByStatus(visibleRequests, "brouillon");
-
 
   const demandesATraiter = soumises + enValidation;
   const demandesTraitees = cloturees;
@@ -71,7 +101,6 @@ export default function Dashboard() {
       <div className="u3-pageContent">
         <div className="u3-layout">
           <section className="u3-mainCol">
-
             {!isManager && (
               <div className="u3-innerCard">
                 <div
@@ -99,7 +128,9 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <div className="u3-meta" style={{ color: "var(--muted)" }}>
-                    {showForm ? "Cliquez pour masquer" : "Cliquez pour développer"}
+                    {showForm
+                      ? "Cliquez pour masquer"
+                      : "Cliquez pour développer"}
                   </div>
                 </div>
 
@@ -126,11 +157,15 @@ export default function Dashboard() {
                 <>
                   <div className="u3-kpiCard">
                     <div className="u3-statLabel">Demandes à traiter</div>
-                    <div className="u3-statValue closed">{demandesATraiter}</div>
+                    <div className="u3-statValue closed">
+                      {demandesATraiter}
+                    </div>
                   </div>
                   <div className="u3-kpiCard">
                     <div className="u3-statLabel">Demandes traitées</div>
-                    <div className="u3-statValue success">{demandesTraitees}</div>
+                    <div className="u3-statValue success">
+                      {demandesTraitees}
+                    </div>
                   </div>
                 </>
               ) : (
@@ -155,6 +190,15 @@ export default function Dashboard() {
               )}
             </div>
 
+            <div className="u3-filterBar">
+              <input
+                className="u3-search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Rechercher"
+              />
+            </div>
+
             <div className="u3-innerCard u3-tableWrap">
               <table className="u3-table">
                 <thead>
@@ -171,7 +215,7 @@ export default function Dashboard() {
                 </thead>
 
                 <tbody>
-                  {visibleRequests.length === 0 ? (
+                  {tableRequests.length === 0 ? (
                     <tr>
                       <td
                         colSpan={isManager ? 8 : 7}
@@ -186,13 +230,13 @@ export default function Dashboard() {
                         </div>
                         <div style={{ fontSize: 14 }}>
                           {isManager
-                            ? "Il n’y a actuellement aucune demande dans le système."
-                            : "Vous n’avez aucune demande pour le moment."}
+                            ? "Il n’y a actuellement aucune demande."
+                            : "Vous n’avez aucune demande."}
                         </div>
                       </td>
                     </tr>
                   ) : (
-                    visibleRequests.map((req) => {
+                    tableRequests.map((req) => {
                       const { dot } = statusUI(req.statut);
 
                       return (
@@ -209,14 +253,20 @@ export default function Dashboard() {
                           <td>{req.type}</td>
                           <td>
                             <span className="u3-chip">
-                              <span className="u3-dot" style={{ background: dot }} />
+                              <span
+                                className="u3-dot"
+                                style={{ background: dot }}
+                              />
                               {req.statut}
                             </span>
                           </td>
                           <td>{req.dateCreation}</td>
                           <td>{req.dateMaj}</td>
                           <td>
-                            <Link className="u3-link" to={`/demandes/${req.id}`}>
+                            <Link
+                              className="u3-link"
+                              to={`/demandes/${req.id}`}
+                            >
                               Voir détails
                             </Link>
                           </td>
