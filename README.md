@@ -122,3 +122,33 @@ backend/ # A partir de la semaine 4
 │       ├── urls.py
 │       └── migrations/
            
+
+Pour le livrable 1, nous avons choisi de simuler le fonctionnement de l’application à l’aide de fichiers JavaScript contenant des données fictives. L’objectif est de pouvoir démontrer l’expérience utilisateur et la logique de l’application, sans encore utiliser une base de données.
+
+## Connexion des utilisateurs
+Un fichier mockUsers.js a été créé afin de simuler des utilisateurs pouvant se connecter à l’application. Chaque utilisateur possède un courriel, un mot de passe, un nom et un rôle (demandeur ou gestionnaire).
+
+Voici quelques exemples d’utilisateurs simulés :
+{
+  email: "sophie.gestionnaire@exemple.ca",
+  nom: "Sophie",
+  motDePasse: "Abcde/5678",
+  role: "gestionnaire"
+},
+{
+  email: "alex.demandeur@exemple.ca",
+  nom: "Alex",
+  motDePasse: "Abcde/9999",
+  role: "demandeur"
+}
+
+
+Pour simuler une connexion, il suffit d’entrer le courriel et le mot de passe d’un des utilisateurs présents dans le fichier. Une fois connecté, l’utilisateur est redirigé vers le tableau de bord.
+
+D’autres utilisateurs fictifs sont également définis dans le fichier afin de tester différents cas.
+
+## Simulation des demandes
+
+Des demandes ont aussi été simulées (mockData). 
+L’interface affichée dépend du rôle de l’utilisateur, un demandeur a accès uniquement à ses propres demandes et peut créer des nouvelles demandes ; un gestionnaire peut voir l’ensemble des demandes.
+Cette approche nous permet de démontrer clairement le fonctionnement général de l’application et la gestion des rôles, tout en restant cohérents avec les objectifs du livrable.

@@ -1,0 +1,101 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-user {
+  font-size: 1.2rem;     
+  font-weight: 700;     
+  letter-spacing: 0.3px; 
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between; 
+
+  padding: 12px 18px;
+  color: #fff;
+}
+
+
+.app-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+
+  color: #fff;
+  padding: 12px 18px;
+
+  display: flex;
+  justify-content: center;  
+  align-items: center;
+  gap: 10px;              
+}
+
+.app-header,
+.app-footer {
+  background: linear-gradient(
+    120deg,
+    #0b2a55,
+    #144a8a,
+    #0b2a55
+  );
+}
+
+.app-content {
+  padding-bottom: 56px; 
+}
+
+
+.app-content {
+  flex: 1;
+}
+
+.app-logout {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.6);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+
+  transition: 
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.app-logout:hover {
+  transform: translateY(-2px); 
+  background-color: rgba(255,255,255,0.12);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+}
+
+.app-footer a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.app-brand {
+  font-size: 1.5rem;              
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-family: "Impact", "Arial Black", "Montserrat", sans-serif;
+}
+
+.app-header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px; 
+}
+
+

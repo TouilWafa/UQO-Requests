@@ -4,7 +4,7 @@
   --border: #e5e9f2;
   --text: #1b2430;
   --muted: #5b6776;
-  --accent: #1f5fbf; 
+  --accent: #1f5fbf;
   --rowHover: #f2f6ff;
 }
 
@@ -15,45 +15,57 @@
 }
 
 .u3-container{
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 32px 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.u3-card{
-  width: min(1600px, 100%);
+  max-width: none;   
+  margin: 0;
+  padding: 28px 24px 12px;
+  display: block;
 }
 
 .u3-header{
-  margin-bottom: 14px;
   width: 100%;
+  margin-bottom: 12px;
 }
 
 .u3-title{
-  margin-top: 12px;     
-  margin-bottom: 24px;  
-  font-size: clamp(26px, 3vw, 36px);
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 30px);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-.u3-subtitle{
-  margin: 8px 0 0;
-  color: var(--muted);
-  line-height: 1.5;
-  max-width: 70ch;
+.u3-pageContent{
+  max-width: none;             
+  margin: 0;
+  padding: 0 24px 28px;
 }
 
 .u3-card{
+  width: 100%;
+  margin: 0;
+  background: transparent;      
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.u3-layout{
+  padding: 0;                 
+  background: transparent;      
+}
+
+.u3-mainCol{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.u3-innerCard{
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 8px 18px rgba(16, 24, 40, 0.06);
   overflow: hidden;
-
-  width: 100%;
 }
 
 .u3-toolbar{
@@ -71,23 +83,25 @@
   font-size: 13px;
 }
 
-.u3-stats {
+.u3-kpiRow{
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  padding: 16px;
-  border-bottom: 1px solid var(--border);
-  background: #fbfcfe;
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  width: 100%;
 }
 
-.u3-stat {
+.u3-kpiCard{
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 18px rgba(16, 24, 40, 0.06);
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
-.u3-statLabel {
+.u3-statLabel{
   font-weight: 700;
   color: #334155;
   font-size: 13px;
@@ -95,32 +109,21 @@
   letter-spacing: 0.06em;
 }
 
-.u3-statValue {
+.u3-statValue{
   font-size: 44px;
   line-height: 1;
   font-weight: 800;
   color: var(--accent);
 }
 
-.u3-statValue.success { color: #16a34a; } 
-.u3-statValue.warn { color: #f59e0b; }
-.u3-statValue.muted { color: #64748b; }
-
-.u3-statFooter {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 13px;
-  background: #fbfcfe;
-
-  margin-bottom: 14px;
-}
+.u3-statValue.success{ color: #16a34a; }
+.u3-statValue.warn{ color: #f59e0b; }
+.u3-statValue.muted{ color: #64748b; }
+.u3-statValue.closed{ color: rgb(237, 12, 12); }
 
 .u3-tableWrap{
   width: 100%;
   overflow-x: auto;
-
-  padding-top: 6px;
 }
 
 .u3-table{
@@ -183,6 +186,7 @@
   color: var(--muted);
   margin-top: 2px;
 }
+
 .u3-link{
   color: var(--accent);
   text-decoration: none;
@@ -201,14 +205,65 @@
   background: rgba(31, 95, 191, 0.12);
 }
 
+@media (max-width: 1200px){
+  .u3-kpiRow{
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px){
-  .u3-stats { grid-template-columns: 1fr 1fr; }
+  .u3-kpiRow{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 720px){
-  .u3-container{ padding: 24px 16px; }
+  .u3-container{
+    padding: 22px 16px 10px;
+  }
+  .u3-pageContent{
+    padding: 0 16px 24px;
+  }
+  .u3-kpiRow{
+    grid-template-columns: 1fr;
+  }
 }
 
-@media (max-width: 520px){
-  .u3-stats { grid-template-columns: 1fr; }
+.u3-kpiCard .u3-statValue{
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+
+.u3-filterBar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+
+  width: fit-content;      
+  margin-left: auto;       
+  margin-bottom: 16px;
+}
+
+.u3-search {
+  height: 38px;
+  line-height: 38px; 
+  padding: 0 15px;
+  font-size: 14px;
+  border-radius: 10px;
+
+  border: 1px solid #cecece;
+  background-color: hsl(240, 7%, 97%);
+
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+}
+
+
+.u3-search:focus{
+  border-color: #1f5fbf;
+  box-shadow: 0 0 0 3px rgba(31, 95, 191, 0.15);
+  outline: none;
 }
