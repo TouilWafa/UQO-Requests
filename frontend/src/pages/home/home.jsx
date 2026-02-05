@@ -1,15 +1,16 @@
 import "./home.css";
-
+import logo from './LOGO.png';
 export default function Home() {
   return (
     <div className="page-wrapper">
       <div className="home-container">
         <div className="hero">
           <h1 className="page-title">Bienvenue sur Debug Squad</h1>
+          <img src={logo} alt="Debug Squad Logo" className="hero-logo" />
           <p className="hero-subtitle">
             Projet INF1743.
           </p>
-          <div className="status-pill status-active">🚀 Projet Actif</div>
+          <div className="status-pill status-active"></div>
         </div>
 
         <div className="stats-grid">
