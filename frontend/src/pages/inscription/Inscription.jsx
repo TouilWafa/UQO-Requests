@@ -1,13 +1,6 @@
-
 import React, { useState, useEffect } from 'react';
-
-
-
-
-
 import './Inscription.css'; 
 import { Link } from "react-router-dom";
-
 
 function Inscription() {
   const [formData, setFormData] = useState({
@@ -18,37 +11,32 @@ function Inscription() {
     confirmPassword: ''
   });
   
-  const [errors, setErrors] = useState({});  // Erreurs array/map ton style
+  const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState(null);
 
-  // TON useEffect validation client (pas d'API)
+  
   useEffect(() => {
     const newErrors = [];
     
-    // Nom/prénom
-    if (formData.nom.length < 2) newErrors.push('Nom: minimum 2 caractères');
-    if (formData.prenom.length < 2) newErrors.push('Prénom: minimum 2 caractères');
+    if (formData.nom && formData.nom.length < 2) newErrors.push('Nom: minimum 2 caractères');
+    if (formData.prenom && formData.prenom.length < 2) newErrors.push('Prénom: minimum 2 caractères');
     
-    // Email regex
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.push('Email invalide');
     }
-    // Password regex
+    
     if (formData.password && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[a-zA-Z\d@$!%*?&]{8,}$/.test(formData.password)) {
-  newErrors.push('Mot de passe: 8+ chars, 1 maj, 1 min, 1 chiffre, 1 spécial');
-}
+      newErrors.push('Mot de passe: 8+ chars, 1 maj, 1 min, 1 chiffre, 1 spécial');
+    }
     
-   
-    
-    // Confirm match
     if (formData.confirmPassword && formData.confirmPassword !== formData.password) {
       newErrors.push('Confirmation ne correspond pas');
     }
     
     setErrors(newErrors);
     setSubmitError(null);
-  }, [formData]);  // Déclenche à CHAQUE changement
+  }, [formData]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -57,35 +45,36 @@ function Inscription() {
   }
 
   function handleSubmit(e) {
-  e.preventDefault();
-  setLoading(true);
-  setSubmitError(null);
+    e.preventDefault();
+    setLoading(true);
+    setSubmitError(null);
 
-  try {
-    if (errors.length > 0) {
-      throw new Error("Corrigez les erreurs avant envoi");
-    }
+    try {
+      
+      if (errors.length > 0) {
+        throw new Error("Corrigez les erreurs avant envoi");
+      }
 
-    // Succès frontend only
-    setTimeout(() => {
-      console.log("Inscription frontend:", formData);
-      alert(`✅ Bienvenue ${formData.prenom} ! (Frontend only)`);
+      // Succès frontend only
+      setTimeout(() => {
+        console.log("Inscription frontend:", formData);
+        alert(` Bienvenue ${formData.prenom} ! (Frontend only)`);
+        setLoading(false);
+      }, 1000);
+
+    } catch (error) {
+      setSubmitError(error.message);
       setLoading(false);
-    }, 1000);
-
-  } catch (error) {
-    setSubmitError(error.message);
-    setLoading(false);
+    }
   }
-}
 
   return (
     <div className="page-wrapper">
       <div className="inscription-container">
         <h1 className="form-title">Inscription</h1>
-        <p className="form-subtitle">Frontend U1.2 - Validation temps réel</p>
+        <p className="form-subtitle">Validation temps réel + try/catch</p>
         
-        {/* TON ERREURS ARRAY/MAP */}
+        {/* Erreurs validation temps réel */}
         {errors.length > 0 && (
           <div className="error-message">
             <strong>Erreurs :</strong>
@@ -99,18 +88,19 @@ function Inscription() {
           </div>
         )}
         
+        {/* Erreur submit try/catch */}
         {submitError && (
           <div className="error-message server-error">
-            ⚠️ {submitError}
+             {submitError}
           </div>
         )}
         
-        {loading && <div className="success-message">🔄 Enregistrement...</div>}
+        {loading && <div className="success-message"> Enregistrement...</div>}
         
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <div className="input-wrapper">
-              <span className="input-icon">👤</span>
+              <span className="input-icon"></span>
               <input 
                 className="input-field"
                 type="text" 
@@ -124,7 +114,7 @@ function Inscription() {
 
           <div className="form-group">
             <div className="input-wrapper">
-              <span className="input-icon">✏️</span>
+              <span className="input-icon"></span>
               <input 
                 className="input-field"
                 type="text" 
@@ -138,7 +128,7 @@ function Inscription() {
 
           <div className="form-group">
             <div className="input-wrapper">
-              <span className="input-icon">📧</span>
+              <span className="input-icon"></span>
               <input 
                 className="input-field"
                 type="email" 
@@ -152,7 +142,7 @@ function Inscription() {
 
           <div className="form-group">
             <div className="input-wrapper">
-              <span className="input-icon">🔒</span>
+              <span className="input-icon"></span>
               <input 
                 className="input-field"
                 type="password" 
@@ -166,7 +156,7 @@ function Inscription() {
 
           <div className="form-group">
             <div className="input-wrapper">
-              <span className="input-icon">🔐</span>
+              <span className="input-icon"></span>
               <input 
                 className="input-field"
                 type="password" 
@@ -188,8 +178,8 @@ function Inscription() {
           
           <div className="login-link">
             <Link to="/login"> 
-            <button type="button" className="login-link-btn">
-              Déjà un compte ?
+              <button type="button" className="login-link-btn">
+                Déjà un compte ?
               </button>
             </Link>
           </div>
