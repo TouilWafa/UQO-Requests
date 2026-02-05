@@ -59,7 +59,7 @@ export const mockRequests = [
     requesterEmail: "demandeur1@exemple.ca",
     titre: "Demande de ressources pédagogiques",
     type: "Bibliothèque",
-    statut: "Cloturée",
+    statut: "approuvée",
     dateCreation: "2026-01-20",
     dateMaj: "2026-01-20",
     Historique : []
@@ -70,7 +70,7 @@ export const mockRequests = [
     requesterEmail: "alex.demandeur@exemple.ca",
     titre: "Demande de renseigements",
     type: "Immigration",
-    statut: "Cloturée",
+    statut: "rejetée",
     dateCreation: "2026-01-10",
     dateMaj: "2026-01-12",
     historique: [
