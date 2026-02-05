@@ -27,8 +27,13 @@ export default function RequestDetailPage() {
   const { id } = useParams();
   const request = mockRequests.find((r) => String(r.id) === String(id));
 
-  const role = localStorage.getItem("role") || "user"; // "user" | "gestionnaire"
-  const isGestionnaire = role === "gestionnaire";
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!currentUser) {
+    window.location.href = "/login";
+    return null;
+  }
+  
+  const isManager = currentUser.role === "gestionnaire";
 
   // Si la demande n'existe pas : état "not found"
   if (!request) {
@@ -129,7 +134,7 @@ export default function RequestDetailPage() {
 
             <dl className="meta-list">
               {/* Demandeur : visible seulement pour le gestionnaire */}
-              {isGestionnaire && (
+              {isManager && (
                 <div className="meta-row">
                   <dt>Demandeur</dt>
                   <dd>{request.demandeur || request.requester || "N/A"}</dd>
