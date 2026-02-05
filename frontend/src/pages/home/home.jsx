@@ -1,5 +1,5 @@
 import "./home.css";
-import logo from './LOGO.png';
+import logo from './Logo.png';
 export default function Home() {
   return (
     <div className="page-wrapper">
