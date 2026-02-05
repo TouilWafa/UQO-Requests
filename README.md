@@ -121,7 +121,8 @@ backend/ # A partir de la semaine 4
 │       ├── serializers.py
 │       ├── urls.py
 │       └── migrations/
-           
+
+```      
 
 Pour le livrable 1, nous avons choisi de simuler le fonctionnement de l’application à l’aide de fichiers JavaScript contenant des données fictives. L’objectif est de pouvoir démontrer l’expérience utilisateur et la logique de l’application, sans encore utiliser une base de données.
 

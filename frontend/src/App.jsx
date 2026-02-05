@@ -2,7 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/home/home.jsx";
 import Login from "./pages/Login.jsx";
 import Inscription from "./pages/inscription/Inscription.jsx";
-import Dashboard from "./pages/Dashboard/DashboardPage.jsx";
+import Dashboard from "./pages/dashboard/DashboardPage.jsx";
 import RequestDetail from "./pages/requests/RequestDetailPage.jsx";
 import Layout from "./Layout"; 
 
