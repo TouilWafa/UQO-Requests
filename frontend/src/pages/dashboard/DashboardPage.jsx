@@ -5,14 +5,21 @@ import CreateRequest from "../../components/CreateRequest";
 import "./Dashboard.css";
 
 function statusUI(statut) {
-  let dot = "#94a3b8";
-  const s = (statut || "").trim().toLowerCase();
+  const s = (statut || "").toLowerCase();
 
-  if (s.includes("soumis")) dot = "#16a34a";
-  else if (s.includes("validation")) dot = "#f59e0b";
-  else if (s.includes("brouillon")) dot = "#64748b";
-  else if (s.includes("clotur")) dot = "rgb(237, 12, 12)";
-
+  if (s.includes("soumis")) {
+    return { dot: "#16a34a" };
+  }
+  if (s.includes("validation")) {
+    return { dot: "#f59e0b" };
+  }
+  if (s.includes("brouillon")) {
+    return { dot: "#94a3b8" };
+  }
+  if (s.includes("approuv") || s.includes("rejet")) {
+    return { dot: "rgb(237, 12, 12)" };
+  }
+  return { dot: "#94a3b8" };
   return { dot };
 }
 
@@ -77,9 +84,8 @@ export default function Dashboard() {
 
   const soumises = countByStatus(visibleRequests, "soumis");
   const enValidation = countByStatus(visibleRequests, "validation");
-  const cloturees = countByStatus(visibleRequests, "clotur");
+  const cloturees = countByStatus(visibleRequests, "rejet") + countByStatus(visibleRequests, "approuv");
   const brouillons = countByStatus(visibleRequests, "brouillon");
-
   const demandesATraiter = soumises + enValidation;
   const demandesTraitees = cloturees;
 
