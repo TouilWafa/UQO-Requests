@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Request
+from .models.request import Request
 
 class RequestListSerializer(serializers.ModelSerializer):
     class Meta:

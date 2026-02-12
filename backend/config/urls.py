@@ -22,3 +22,4 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/requests/", RequestListView.as_view(), name="request-list"),
 ]
+
