@@ -1,6 +1,6 @@
 from django.db import models
 from django.conf import settings
-from .request import Demande
+from .request import Request
 
 
 class Commentaire(models.Model):
@@ -16,7 +16,7 @@ class Commentaire(models.Model):
 
     # ON DELETE CASCADE -> tout commentaire disparaît si la demande disparaît
     demande = models.ForeignKey(
-        Demande,
+        Request,
         on_delete=models.CASCADE,
         related_name="commentaires",
     )

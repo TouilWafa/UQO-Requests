@@ -1,7 +1,7 @@
 from django.db import models
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from .request import Demande
+from .request import Request
 
 
 class Historique(models.Model):
@@ -11,7 +11,7 @@ class Historique(models.Model):
 
     # ON DELETE CASCADE vers Demande
     demande = models.ForeignKey(
-        Demande,
+        Request,
         on_delete=models.CASCADE,
         related_name="historiques",
     )
