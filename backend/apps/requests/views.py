@@ -1,7 +1,7 @@
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
 
-from .models.request import Request
+from apps.requests.models import Request
 from .serializers import RequestListSerializer
 
 

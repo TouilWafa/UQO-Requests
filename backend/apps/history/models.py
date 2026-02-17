@@ -1,7 +1,7 @@
 from django.db import models
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from .request import Request
+from apps.requests.models import Request
 
 
 class Historique(models.Model):
@@ -29,7 +29,7 @@ class Historique(models.Model):
             raise ValidationError("ancien_statut doit être différent de nouveau_statut.")
 
         # Forcer les valeurs de statut à être dans la même liste que Demande
-        allowed = {choice[0] for choice in Demande.StatutChoices.choices}
+        allowed = {choice[0] for choice in Request.RequestStatus.choices}
         if self.ancien_statut not in allowed or self.nouveau_statut not in allowed:
             raise ValidationError("ancien_statut / nouveau_statut doivent appartenir à la liste des statuts autorisés.")
 

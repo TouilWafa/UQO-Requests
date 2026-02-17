@@ -39,7 +39,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     "rest_framework",
     "corsheaders",
-    "api",
+    "apps.users",
+    "apps.requests",
+    "apps.comments",
+    "apps.history",
 ]
 
 MIDDLEWARE = [
@@ -119,5 +122,6 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-AUTH_USER_MODEL = "api.User"
+
+AUTH_USER_MODEL = "users.User"
 

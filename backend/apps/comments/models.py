@@ -1,6 +1,6 @@
 from django.db import models
 from django.conf import settings
-from .request import Request
+from apps.requests.models import Request
 
 
 class Commentaire(models.Model):
