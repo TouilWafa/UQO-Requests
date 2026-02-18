@@ -14,7 +14,7 @@ class Request(models.Model):
     class RequestType(models.TextChoices):
         MATERIEL = "MATERIEL", "Matériel"
         REMBOURSEMENT = "REMBOURSEMENT", "Remboursement"
-        LOGITIEL = "LOGITIEL", "Logitiel"
+        LOGICIEL = "LOGICIEL", "Logiciel"
         AUTRE = "AUTRE", "Autre"
 
     title = models.CharField(max_length=255)
