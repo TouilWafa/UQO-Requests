@@ -1,4 +1,4 @@
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListAPIView, CreateAPIView
 from rest_framework.permissions import AllowAny
 
 from apps.requests.models import Request
@@ -25,3 +25,15 @@ class RequestListView(ListAPIView):
 
         # Si on ne sait pas qui est le user on ne renvoie rien 
         return qs.none()
+    
+
+class RequestCreateView(CreateAPIView):
+    serializer_class=RequestListSerializer
+    permission_classes=[AllowAny]
+
+    def perform_create(self, serializer):
+        user_id=self.request.headers.get("X-USER-ID") or self.request.query_params.get("user_id")
+        if user_id:
+            serializer.save(owner_id=user_id)
+        else:
+            serializer.save()
