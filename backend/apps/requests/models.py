@@ -18,6 +18,7 @@ class Request(models.Model):
         AUTRE = "AUTRE", "Autre"
 
     title = models.CharField(max_length=255)
+    description = models.TextField()
     type = models.CharField(max_length=30, choices=RequestType.choices)
     status = models.CharField(max_length=20, choices=RequestStatus.choices, default=RequestStatus.SOUMISE)
 
