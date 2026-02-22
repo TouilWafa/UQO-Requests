@@ -14,10 +14,11 @@ class Request(models.Model):
     class RequestType(models.TextChoices):
         MATERIEL = "MATERIEL", "Matériel"
         REMBOURSEMENT = "REMBOURSEMENT", "Remboursement"
-        LOGITIEL = "LOGITIEL", "Logitiel"
+        LOGICIEL = "LOGICIEL", "Logiciel"
         AUTRE = "AUTRE", "Autre"
 
     title = models.CharField(max_length=255)
+    description = models.TextField()
     type = models.CharField(max_length=30, choices=RequestType.choices)
     status = models.CharField(max_length=20, choices=RequestStatus.choices, default=RequestStatus.SOUMISE)
 
