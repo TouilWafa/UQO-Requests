@@ -6,6 +6,7 @@ owner=serializers.StringRelatedField(read_only=True)
 
 
 class RequestListSerializer(serializers.ModelSerializer):
+    """Sérialiseur pour responses GET (list/detail) - lecture seulement"""
     class Meta:
         model = Request
         fields = ["id", "title","description", "type", "status", "created_at", "updated_at"]

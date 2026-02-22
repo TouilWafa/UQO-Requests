@@ -14,7 +14,68 @@ Base de données (PostgreSQL) : Persistance des données (Utilisateurs, Demandes
 
 Frontend : Gère l'affichage, la navigation (React Router) et l'état de l'interface.
 Backend : Gère l'authentification (Passport.js), les permissions et les opérations CRUD via Drizzle ORM.
-Endpoints API (A5.2) : /api/auth/login, /api/requests, /api/requests/:id/status, etc.
+
+2.2 Endpoints API (A5.2)
+
+Authentification
+- POST /api/auth/login - Connexion utilisateur
+
+Demandes (Requests)
+- GET /api/requests/
+  
+  Description: Liste toutes les demandes (filtrées selon le rôle)
+  
+  Headers temporaires: X-ROLE: USER | MANAGER, X-USER-ID: <id>
+  
+  Réponse 200: Liste des demandes
+
+- POST /api/requests/create/
+  
+  Description: Crée une nouvelle demande
+  
+  Headers: X-USER-ID: <id>,
+
+  Content-Type: application/json
+
+  Body:
+    {
+    "title": "Titre",
+    "description": "Description",
+    "type": "MATERIEL"
+    }
+
+- Validation R1:
+  
+  title: obligatoire, non vide, min 3 caractères
+  
+  description: obligatoire, non vide
+  
+  type: doit être parmi MATERIEL, REMBOURSEMENT, LOGICIEL, AUTRE
+  
+  Réponse 201: Demande créée
+
+- PUT /api/requests/{id}/
+  
+  Description: Met à jour une demande existante
+  
+  Headers: Content-Type: application/json
+
+  Body (champs optionnels):
+    {
+    "title": "Nouveau titre",
+    "description": "Nouvelle description",
+    "type": "LOGICIEL"
+    }
+  
+  Réponse 200: Demande mise à jour
+  Réponse 400: Erreur de validation
+  Réponse 404: Demande non trouvée
+
+Statuts
+
+- PATCH /api/requests/{id}/status - Changer le statut (gestionnaire)
+  
+- GET /api/requests/{id}/status-history - Historique des statuts 
 
 
 3. Parcours Utilisateur et Accès (A1, A2)
