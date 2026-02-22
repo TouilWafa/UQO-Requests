@@ -8,7 +8,7 @@ owner=serializers.StringRelatedField(read_only=True)
 class RequestListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Request
-        fields = ["id", "title", "type", "status", "created_at", "updated_at"]
+        fields = ["id", "title","description", "type", "status", "created_at", "updated_at"]
         #On interdit à l"utilsateur de ne pas modifier ces champs
         read_only_fields=["id","status","created_at","updated_at"]
 
