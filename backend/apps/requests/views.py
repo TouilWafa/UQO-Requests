@@ -1,6 +1,6 @@
-from rest_framework.generics import ListAPIView, CreateAPIView
-from rest_framework import viewsets, status
-from rest_framework.response import Response
+from rest_framework.generics import ListAPIView, CreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.exceptions import PermissionDenied
+
 from rest_framework.permissions import AllowAny
 from django.shortcuts import get_object_or_404
 
@@ -47,66 +47,42 @@ class RequestCreateView(CreateAPIView):
             serializer.save(owner_id=user_id)
         else:
             serializer.save()
+            
+class RequestDetailView(RetrieveUpdateDestroyAPIView):
+    serializer_class = RequestListSerializer
+    permission_classes = [AllowAny]
+    queryset = Request.objects.all()
 
+    def _current_user_id(self):
+        return self.request.headers.get("X-USER-ID") or self.request.query_params.get("user_id")
 
-class RequestViewSet(viewsets.ViewSet):
-    """
-    ViewSet pour PUT /api/requests/{id}/
-    Met à jour une demande existante (title, description, type)
-    """
-    
-    def get_serializer_class(self):
-        return RequestSerializer
+    def _check_owner(self, obj):
+        user_id = self._current_user_id()
+        if not user_id or str(obj.owner_id) != str(user_id):
+            raise PermissionDenied("Vous ne pouvez modifier que vos propres demandes")
 
-    def get_object(self, pk):
-        try:
-            return Request.objects.get(pk=pk)
-        except Request.DoesNotExist:
-            return None
+    def _check_submitted_for_mutation(self, obj):
+        if obj.status != Request.RequestStatus.SOUMISE:
+            raise PermissionDenied("Modification interdite : demande en traitement")
+    def update(self, request, *args, **kwargs):
+        obj = self.get_object()
+        self._check_owner(obj)
+        self._check_submitted_for_mutation(obj)
+        return super().update(request, *args, **kwargs)
 
-    def update(self, request, pk=None):
-        """
-        Met à jour une demande existante.
-        Retourne les codes 200, 400, 404.
-        """
-        # 404 - Demande non trouvée
-        instance = self.get_object(pk)
-        if instance is None:
-            return Response(
-                {"detail": "Demande non trouvée."},
-                status=status.HTTP_404_NOT_FOUND
-            )
+    def partial_update(self, request, *args, **kwargs):
+        obj = self.get_object()
+        self._check_owner(obj)
+        self._check_submitted_for_mutation(obj)
+        return super().partial_update(request, *args, **kwargs)
 
-        allowed_fields = ['title', 'description', 'type']
-        update_data = {}
-        
-        for field in allowed_fields:
-            if field in request.data:
-                update_data[field] = request.data[field]
-
-        # 400 - Aucun champ valide
-        if not update_data:
-            return Response(
-                {
-                    "detail": "Aucun champ valide à mettre à jour.",
-                    "allowed_fields": allowed_fields
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        serializer = RequestSerializer(
-            instance,
-            data=update_data,
-            partial=True,
-            context={'request': request}
-        )
-
-        if not serializer.is_valid():
-            return Response(
-                serializer.errors,
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
+    def perform_update(self, serializer):
+        obj = self.get_object()
+        self._check_owner(obj)
+        self._check_submitted_for_mutation(obj)
         serializer.save()
-        response_serializer = RequestListSerializer(instance)
-        return Response(response_serializer.data)
+
+    def perform_destroy(self, instance):
+        self._check_owner(instance)
+        self._check_submitted_for_mutation(instance)
+        instance.delete()
