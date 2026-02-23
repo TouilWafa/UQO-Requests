@@ -5,7 +5,7 @@ from rest_framework.permissions import AllowAny
 from django.shortcuts import get_object_or_404
 
 from apps.requests.models import Request
-from .serializers import RequestListSerializer, RequestSerializer
+from .serializers import RequestListSerializer
 
 
 class RequestListView(ListAPIView):
@@ -38,7 +38,7 @@ class RequestCreateView(CreateAPIView):
     """
     Vue pour créer une demande (POST /api/requests/create/)
     """
-    serializer_class = RequestSerializer
+    serializer_class = RequestListSerializer
     permission_classes = [AllowAny]
 
     def perform_create(self, serializer):
