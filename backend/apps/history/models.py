@@ -8,6 +8,7 @@ class Historique(models.Model):
     date_changement = models.DateTimeField(auto_now_add=True)
     ancien_statut = models.CharField(max_length=20)
     nouveau_statut = models.CharField(max_length=20)
+    commentaire = models.TextField(blank=True, default="") 
 
     # ON DELETE CASCADE vers Demande
     demande = models.ForeignKey(

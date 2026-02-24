@@ -1,51 +1,105 @@
 import { Link, useParams } from "react-router-dom";
-import { mockRequests } from "../../services/mockData";
+import { useEffect, useMemo, useState } from "react";
 import "./RequestDetailPage.css";
+import { getRequest, changeStatus } from "../../api/requests";
 
-// Les statuts possibles 
-const STATUS_STEPS = [
-  "Brouillon",
-  "Soumise",
-  "En validation",
-  "Cloturée"
-];
-
-// Normalisation des chaînes pour comparaisons / classes CSS
 const normalizeText = (value = "") =>
-  value
-    .normalize("NFD") // enlever les accents
+  String(value ?? "")
+    .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
 
-// Générer une classe CSS à partir du statut (ex : "En validation" → "en-validation")
 const normalizeStatusClass = (status = "") =>
   normalizeText(status).replace(/\s+/g, "-");
 
+const formatDate = (iso) => {
+  if (!iso) return "N/A";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("fr-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
+};
+
 export default function RequestDetailPage() {
-
   const { id } = useParams();
-  const request = mockRequests.find((r) => String(r.id) === String(id));
 
-  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  const currentUser = useMemo(() => {
+    try {
+      return JSON.parse(localStorage.getItem("currentUser") || "null");
+    } catch {
+      return null;
+    }
+  }, []);
+
   if (!currentUser) {
     window.location.href = "/login";
     return null;
   }
-  
-  const isManager = currentUser.role === "gestionnaire";
 
-  // Si la demande n'existe pas : état "not found"
-  if (!request) {
+  const isManager = String(currentUser.role || "").toUpperCase() === "GESTIONNAIRE";
+
+  const [request, setRequest] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errMsg, setErrMsg] = useState("");
+
+  const STATUS_STEPS = ["Brouillon", "Soumise", "En cours", "Cloturée"];
+  const [nextStatus, setNextStatus] = useState("");
+  const [statusComment, setStatusComment] = useState("");
+  const [statusSaving, setStatusSaving] = useState(false);
+
+  const STATUS_OPTIONS = [
+    { value: "EN_COURS", label: "En cours" },
+    { value: "APPROUVEE", label: "Approuvée" },
+    { value: "REJETEE", label: "Rejetée" },
+    { value: "ANNULEE", label: "Annulée" },
+  ];
+
+  const STATUS_LABEL_MAP = {
+    BROUILLON: "Brouillon",
+    SOUMISE: "Soumise",
+    EN_COURS: "En cours",
+    APPROUVEE: "Approuvée",
+    REJETEE: "Rejetée",
+    ANNULEE: "Annulée",
+    ...Object.fromEntries(STATUS_OPTIONS.map((s) => [s.value, s.label])),
+  };
+
+  useEffect(() => {
+    let alive = true;
+
+    (async () => {
+      setLoading(true);
+      setErrMsg("");
+      try {
+        const data = await getRequest(id);
+        if (alive) setRequest(data);
+      } catch (e) {
+        if (alive) setErrMsg(e?.message || "Erreur inconnue.");
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  if (loading) {
     return (
       <div className="page-wrapper">
         <div className="request-detail-container">
           <h1 className="page-title">Détails de la demande</h1>
-
           <div className="card empty-state-card">
-            <p>Impossible de trouver la demande #{id}.</p>
-            <Link className="btn primary" to="/demandes">
-              ← Retour à la liste des demandes
+            <p>Chargement…</p>
+            <Link className="btn primary" to="/dashboard">
+              ← Retour à la liste
             </Link>
           </div>
         </div>
@@ -53,73 +107,94 @@ export default function RequestDetailPage() {
     );
   }
 
-  // 2. Logique / comportement
+  if (errMsg || !request) {
+    return (
+      <div className="page-wrapper">
+        <div className="request-detail-container">
+          <h1 className="page-title">Détails de la demande</h1>
+          <div className="card empty-state-card">
+            <p>Impossible de trouver la demande #{id}.</p>
+            {errMsg ? <p className="muted">{errMsg}</p> : null}
+            <Link className="btn primary" to="/dashboard">
+              ← Retour à la liste
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-  // Index du statut actuel dans la liste STATUS_STEPS
+  const statusValue = String(request.statut || "").toUpperCase();
+  const statusLabel = STATUS_LABEL_MAP[statusValue] || request.statut || "Statut inconnu";
+
+  const timelineLabel = (() => {
+    if (statusValue === "APPROUVEE" || statusValue === "REJETEE" || statusValue === "ANNULEE") {
+      return "Cloturée";
+    }
+    return STATUS_LABEL_MAP[statusValue] || statusLabel;
+  })();
+
   const currentIndex = STATUS_STEPS.findIndex(
-    (step) => normalizeText(step) === normalizeText(request.statut)
+    (step) => normalizeText(step) === normalizeText(timelineLabel)
   );
 
-  // Déterminer l'état visuel d'une étape dans la timeline
   const getStepState = (stepIndex) => {
-    if (currentIndex === -1) return "pending"; // statut non trouvé
+    if (currentIndex === -1) return "pending";
     if (stepIndex < currentIndex) return "completed";
     if (stepIndex === currentIndex) return "current";
     return "pending";
   };
 
-  const timelineStatusClass = `timeline-${normalizeStatusClass(
-    request.statut || ""
-  )}`;
+  const timelineStatusClass = `timeline-${normalizeStatusClass(timelineLabel || "")}`;
 
-  // -----------------------------
-  // 3. Affichage
-  // -----------------------------
+  const derivedComments = (() => {
+    if (Array.isArray(request.commentaires) && request.commentaires.length > 0) {
+      return request.commentaires;
+    }
+    const hist = Array.isArray(request.historique) ? request.historique : [];
+    const lastWithComment =
+      [...hist].find((e) => (e?.commentaire || "").trim().length > 0) ||
+      [...hist].find((e) => (e?.details || "").trim().length > 0) ||
+      null;
+
+    if (!lastWithComment) return [];
+
+    return [
+      {
+        auteur: lastWithComment.acteur || lastWithComment.author || "Gestionnaire",
+        date: lastWithComment.date,
+        texte: (lastWithComment.commentaire || lastWithComment.details || "").trim(),
+      },
+    ];
+  })();
+
   return (
     <div className="page-wrapper">
       <div className="request-detail-container">
-        {/* HEADER : titre + statut*/}
         <header className="request-header">
           <div>
             <p className="request-id">Demande #{request.id}</p>
-
-            <h1 className="request-title">
-              {request.titre || request.title || "Sans titre"}
-            </h1>
-
-            <p className="request-subtitle">
-              {request.type ? `Type : ${request.type}` : ""}
-            </p>
+            <h1 className="request-title">{request.titre || "Sans titre"}</h1>
+            <p className="request-subtitle">{request.type ? `Type : ${request.type}` : ""}</p>
           </div>
 
-          <div
-            className={`status-pill status-${normalizeStatusClass(
-              request.statut || ""
-            )}`}
-          >
-            {request.statut || "Statut inconnu"}
+          <div className={`status-pill status-${normalizeStatusClass(statusLabel)}`}>
+            {statusLabel}
           </div>
         </header>
 
-        {/* TIMELINE DU STATUT */}
-        <section
-          className={`card timeline-card ${timelineStatusClass}`}
-        >
+        <section className={`card timeline-card ${timelineStatusClass}`}>
           <h2 className="section-title">Statut de la demande</h2>
 
           <div className="timeline">
             {STATUS_STEPS.map((step, index) => {
               const state = getStepState(index);
-
               return (
                 <div key={step} className={`timeline-step ${state}`}>
                   <div className="timeline-dot-wrapper">
                     <span className="timeline-dot" />
-                    {index < STATUS_STEPS.length - 1 && (
-                      <span className="timeline-line" />
-                    )}
+                    {index < STATUS_STEPS.length - 1 && <span className="timeline-line" />}
                   </div>
-
                   <span className="timeline-label">{step}</span>
                 </div>
               );
@@ -127,17 +202,15 @@ export default function RequestDetailPage() {
           </div>
         </section>
 
-        {/* GRILLE 1 : Infos + description*/}
         <div className="grid-2">
           <section className="card">
             <h2 className="section-title">Informations générales</h2>
 
             <dl className="meta-list">
-              {/* Demandeur : visible seulement pour le gestionnaire */}
               {isManager && (
                 <div className="meta-row">
                   <dt>Demandeur</dt>
-                  <dd>{request.demandeur || request.requester || "N/A"}</dd>
+                  <dd>{request.requester || request.requesterEmail || "N/A"}</dd>
                 </div>
               )}
 
@@ -148,49 +221,34 @@ export default function RequestDetailPage() {
 
               <div className="meta-row">
                 <dt>Date de création</dt>
-                <dd>{request.dateCreation || request.createdAt || "N/A"}</dd>
+                <dd>{formatDate(request.dateCreation)}</dd>
               </div>
 
               <div className="meta-row">
                 <dt>Dernière mise à jour</dt>
-                <dd>{request.dateMaj || "N/A"}</dd>
+                <dd>{formatDate(request.dateMaj)}</dd>
               </div>
             </dl>
           </section>
 
           <section className="card">
             <h2 className="section-title">Détails de la demande</h2>
-
-            <p className="description">
-              {request.description || "Aucune description fournie."}
-            </p>
+            <p className="description">{request.description || "Aucune description fournie."}</p>
           </section>
         </div>
 
-        {/*GRILLE 2 : Documents + commentaires*/}
         <div className="grid-2">
-          {/* Documents joints */}
           <section className="card">
             <h2 className="section-title">Documents joints</h2>
 
-            {Array.isArray(request.documents) &&
-            request.documents.length > 0 ? (
+            {Array.isArray(request.documents) && request.documents.length > 0 ? (
               <ul className="attachments-list">
                 {request.documents.map((doc, index) => (
-                  <li
-                    key={doc.id || doc.name || index}
-                    className="attachment-item"
-                  >
+                  <li key={doc.id || doc.name || index} className="attachment-item">
                     <div className="attachment-icon">📎</div>
-
                     <div className="attachment-infos">
-                      <span className="attachment-name">
-                        {doc.name || "Document"}
-                      </span>
-
-                      {doc.type && (
-                        <span className="attachment-type">{doc.type}</span>
-                      )}
+                      <span className="attachment-name">{doc.name || "Document"}</span>
+                      {doc.type ? <span className="attachment-type">{doc.type}</span> : null}
                     </div>
                   </li>
                 ))}
@@ -200,69 +258,108 @@ export default function RequestDetailPage() {
             )}
           </section>
 
-          {/* Commentaires */}
           <section className="card">
-            <h2 className="section-title">Commentaires</h2>
+  <h2 className="section-title">Commentaires</h2>
 
-            {Array.isArray(request.commentaires) &&
-            request.commentaires.length > 0 ? (
-              <ul className="comments-list">
-                {request.commentaires.map((comment, index) => (
-                  <li key={comment.id || index} className="comment-item">
-                    <div className="comment-header">
-                      <span className="comment-author">
-                        {comment.auteur || comment.author || "Utilisateur"}
-                      </span>
+  {Array.isArray(request.commentaires) && request.commentaires.length > 0 ? (
+    <ul className="comments-list">
+      {request.commentaires.map((comment, index) => (
+        <li key={comment.id || index} className="comment-item">
+          <div className="comment-header">
+            <span className="comment-author">
+              {comment.auteur || comment.author || "Utilisateur"}
+            </span>
+            {comment.date ? (
+              <span className="comment-date">{formatDate(comment.date)}</span>
+            ) : null}
+          </div>
 
-                      {comment.date && (
-                        <span className="comment-date">{comment.date}</span>
-                      )}
-                    </div>
-
-                    <p className="comment-body">
-                      {comment.texte || comment.text || ""}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">Aucun commentaire pour le moment.</p>
-            )}
-          </section>
+          <p className="comment-body">{comment.texte || comment.text || ""}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p className="muted">Aucun commentaire pour le moment.</p>
+  )}
+</section>
         </div>
 
-        {/*HISTORIQUE*/}
         <section className="card history-card">
           <h2 className="section-title">Historique de la demande</h2>
 
-          {Array.isArray(request.historique) &&
-          request.historique.length > 0 ? (
+          {Array.isArray(request.historique) && request.historique.length > 0 ? (
             <ul className="history-list">
               {request.historique.map((event, index) => (
                 <li key={index} className="history-item">
                   <div className="history-marker" />
-
                   <div className="history-content">
                     <div className="history-header">
                       <span className="history-type">{event.type}</span>
-                      <span className="history-date">{event.date}</span>
+                      <span className="history-date">{formatDate(event.date)}</span>
                     </div>
-
                     <p className="history-actor">{event.acteur}</p>
-
                     <p className="history-details">{event.details}</p>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="muted">
-              Aucun historique disponible pour cette demande.
-            </p>
+            <p className="muted">Aucun historique disponible pour cette demande.</p>
           )}
         </section>
 
-        {/*FOOTER*/}
+        {isManager && (
+          <section className="card status-change-card">
+            <h2 className="section-title">Changer le statut</h2>
+
+            <div className="status-change-form">
+              <select
+                value={nextStatus}
+                onChange={(e) => setNextStatus(e.target.value)}
+                className="status-select"
+              >
+                <option value="">-- Choisir --</option>
+                {STATUS_OPTIONS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+
+              <input
+                className="input status-comment"
+                placeholder="Commentaire (optionnel)"
+                value={statusComment}
+                onChange={(e) => setStatusComment(e.target.value)}
+              />
+
+              <button
+                className="btn primary status-apply"
+                disabled={statusSaving || !nextStatus}
+                onClick={async () => {
+                  setStatusSaving(true);
+                  setErrMsg("");
+                  try {
+                    const updated = await changeStatus(request.id, {
+                      status: nextStatus,
+                      comment: statusComment,
+                    });
+                    setRequest(updated);
+                    setStatusComment("");
+                    setNextStatus("");
+                  } catch (e) {
+                    setErrMsg(e?.message || "Erreur statut.");
+                  } finally {
+                    setStatusSaving(false);
+                  }
+                }}
+              >
+                Appliquer
+              </button>
+            </div>
+          </section>
+        )}
+
         <div className="footer-actions">
           <Link className="btn secondary" to="/dashboard">
             ← Retour à la liste
