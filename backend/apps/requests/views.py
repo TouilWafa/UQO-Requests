@@ -46,7 +46,7 @@ class RequestCreateView(CreateAPIView):
     """
     POST /api/requests/create/
     """
-    serializer_class = RequestSerializer
+    serializer_class = RequestListSerializer
     permission_classes = [AllowAny]
 
     def perform_create(self, serializer):
