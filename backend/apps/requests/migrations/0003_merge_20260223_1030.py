@@ -6,7 +6,7 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('requests', '0002_request_description'),
+        
         ('requests', '0002_request_description_alter_request_type'),
     ]
 
