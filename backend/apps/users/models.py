@@ -1,11 +1,42 @@
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.core.exceptions import ValidationError
 
 
-class User(AbstractUser):
+class UserManager(BaseUserManager):
+    use_in_migrations = True
 
-    # On supprime l'obligation du username classique car on va faire lauthentification avec lemail
+    def _create_user(self, email, password, **extra_fields):
+        if not email:
+            raise ValueError("L'email est obligatoire.")
+        email = self.normalize_email(email)
+
+        user = self.model(email=email, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_user(self, email, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", False)
+        extra_fields.setdefault("is_superuser", False)
+        extra_fields.setdefault("is_active", True)
+        return self._create_user(email, password, **extra_fields)
+
+    def create_superuser(self, email, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+        extra_fields.setdefault("is_active", True)
+
+        if extra_fields.get("is_staff") is not True:
+            raise ValueError("Superuser doit avoir is_staff=True.")
+        if extra_fields.get("is_superuser") is not True:
+            raise ValueError("Superuser doit avoir is_superuser=True.")
+
+        return self._create_user(email, password, **extra_fields)
+
+
+class User(AbstractUser):
+    # On supprime le username classique car on va faire l'authentification avec l'email
     username = None
 
     class RoleChoices(models.TextChoices):
@@ -18,7 +49,6 @@ class User(AbstractUser):
         INACTIF = "inactif", "Inactif"
 
     matricule = models.CharField(max_length=50, unique=True)
-
     email = models.EmailField(unique=True)
 
     role = models.CharField(
@@ -36,9 +66,11 @@ class User(AbstractUser):
     date_creation = models.DateTimeField(auto_now_add=True)
     date_desactivation = models.DateTimeField(null=True, blank=True)
 
-    
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["matricule"]
+
+    
+    objects = UserManager()
 
     def clean(self):
         super().clean()
