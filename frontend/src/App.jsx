@@ -5,6 +5,14 @@ import Inscription from "./pages/inscription/Inscription.jsx";
 import Dashboard from "./pages/dashboard/DashboardPage.jsx";
 import RequestDetail from "./pages/requests/RequestDetailPage.jsx";
 import Layout from "./Layout"; 
+import { isAuthenticated } from "./utils/auth";
+
+function ProtectedRoute({ children }) {
+  if (!isAuthenticated()) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+}
 
 export default function App() {
   return (
@@ -17,8 +25,14 @@ export default function App() {
       <Route path="/inscription" element={<Inscription />} />  {/* U1.2 validation */}
       
       {/* Protected */}
-      <Route path="/dashboard" element={<Layout><Dashboard /></Layout>} />
-      <Route path="/demandes/:id" element={<Layout><RequestDetail /></Layout>} />
+      <Route
+        path="/dashboard"
+        element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>}
+      />
+      <Route
+        path="/demandes/:id"
+        element={<ProtectedRoute><Layout><RequestDetail /></Layout></ProtectedRoute>}
+      />
 
       
       {/* Catch-all → Home */}
