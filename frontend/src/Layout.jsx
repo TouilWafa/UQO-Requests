@@ -1,13 +1,30 @@
 import { useNavigate } from "react-router-dom";
 import "./Layout.css";
+import { clearAuthSession, getCurrentUser } from "./utils/auth";
 
 export default function Layout({ children }) {
   const navigate = useNavigate();
-  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  const currentUser = getCurrentUser();
+  const firstName =
+    currentUser?.first_name ||
+    currentUser?.prenom ||
+    currentUser?.nom ||
+    "";
 
-  const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    navigate("/");
+  const handleLogout = async () => {
+    try {
+      // Notifier le serveur du logout (pour effacer les cookies)
+      await fetch("http://localhost:8000/api/auth/logout/", {
+        method: "POST",
+        credentials: "include",
+      }).catch(() => {
+        // Ignorer les erreurs réseau, le logout local continue
+      });
+    } finally {
+      // Effacer les données utilisateur du localStorage
+      clearAuthSession();
+      navigate("/login");
+    }
   };
 
   return (
@@ -16,7 +33,7 @@ export default function Layout({ children }) {
   <div className="app-brand">UQO-REQUESTS</div>
 
   <div className="app-header-right">
-    <div className="app-user">{currentUser?.nom || ""}</div>
+    <div className="app-user">{firstName ? `Bonjour ${firstName}` : ""}</div>
 
     <button className="app-logout" onClick={handleLogout}>
       Se déconnecter
