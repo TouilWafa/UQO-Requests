@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css"; 
-import { mockUsers } from "../services/mockUsers";
+import { saveAuthSession } from "../utils/auth";
 function Login() {
   const navigate = useNavigate();
 
@@ -14,8 +14,6 @@ function Login() {
     let valid = true;
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const passwordRegex =
-      /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
 
     if (!email) {
       setErrorEmail("Veuillez remplir le champ Email");
@@ -30,15 +28,6 @@ function Login() {
     if (!password) {
       setErrorPassword("Veuillez remplir le champ Mot de passe");
       valid = false;
-    } else if (!passwordRegex.test(password)) {
-      setErrorPassword(
-        "Le mot de passe doit contenir au moins :\n" +
-        "- 8 caractères\n" +
-        "- 1 lettre majuscule\n" +
-        "- 1 chiffre\n" +
-        "- 1 caractère spécial (ex: !@#$%^&*)"
-      );
-      valid = false;
     } else {
       setErrorPassword("");
     }
@@ -46,24 +35,47 @@ function Login() {
     return valid;
   };
 
-    const handleSubmit = (e) => { 
+    const handleSubmit = async (e) => { 
     e.preventDefault();
     if (!validate()) return;
-    const user = mockUsers.find(
-      (u) => u.email.trim().toLowerCase() === email.trim().toLowerCase() && u.motDePasse === password
-    );
-    if (!user) {
-      setErrorPassword("Email ou mot de passe incorrect");
-      return;
+    try {
+      const res = await fetch("http://localhost:8000/api/auth/login/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        const msg =
+          (data?.errors && Object.values(data.errors).flat().join(" ")) ||
+          data?.detail ||
+          "Email ou mot de passe incorrect";
+        setErrorPassword(msg);
+        return;
+      }
+
+      // Sauvegarde uniquement les infos utilisateur
+      // Les tokens sont stockés dans les cookies HttpOnly (géré côté serveur)
+      if (data?.user) {
+        saveAuthSession({
+          user: data.user,
+        });
+        
+        setErrorEmail("");
+        setErrorPassword("");
+        navigate("/dashboard");
+      } else {
+        setErrorPassword("Erreur: données utilisateur manquantes");
+      }
+    } catch {
+      setErrorPassword("Erreur réseau. Réessayez.");
     }
-    const publicUser = { email: user.email, nom: user.nom, role: user.role };
-
-    localStorage.setItem("currentUser", JSON.stringify(publicUser));
-    setErrorEmail("");
-    setErrorPassword("");
-
-  // Redirection vers le tableau de bord
-  window.location.href = "/dashboard";
     }
 
 

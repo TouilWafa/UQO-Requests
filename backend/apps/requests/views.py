@@ -1,7 +1,7 @@
-from rest_framework.generics import ListAPIView, CreateAPIView, ListCreateAPIView
+from rest_framework.generics import ListAPIView, CreateAPIView, ListCreateAPIView, RetrieveAPIView
 from rest_framework import viewsets, status, serializers
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from django.contrib.auth import get_user_model
 
 from apps.requests.models import Request
@@ -67,43 +67,31 @@ class RequestListView(ListCreateAPIView):
     """
     GET  /api/requests/
     POST /api/requests/
+    
     """
-
-    permission_classes = [AllowAny]
-
+    permission_classes = [IsAuthenticated]
+    
     def get_serializer_class(self):
         return RequestSerializer if self.request.method == "POST" else RequestListSerializer
 
     def get_queryset(self):
-        role = (self.request.headers.get("X-ROLE") or
-                self.request.query_params.get("role") or
-                "UTILISATEUR").upper()
-
-        user_id = self.request.headers.get("X-USER-ID") or \
-                  self.request.query_params.get("user_id")
-
-        qs = Request.objects.all().order_by("-created_at")
-
-        if role == "GESTIONNAIRE":
-            return qs.exclude(status=Request.RequestStatus.BROUILLON)
-
-        if user_id:
-            return qs.filter(owner_id=user_id)
-
-        return qs.none()
+       
+        return Request.objects.all().order_by("-created_at")
 
     def perform_create(self, serializer):
-        user_id = self.request.headers.get("X-USER-ID") or \
-                  self.request.query_params.get("user_id")
+        
+        serializer.save(owner=self.request.user)
 
-        if not user_id:
-            raise serializers.ValidationError({"detail": "X-USER-ID requis."})
 
-        user = User.objects.filter(id=user_id).first()
-        if not user:
-            raise serializers.ValidationError({"detail": "Utilisateur invalide."})
-
-        serializer.save(owner=user)
+class RequestDetailView(RetrieveAPIView):
+    """
+    GET /api/requests/<id>/  — Récupère le détail d'une demande
+    
+   
+    """
+    queryset = Request.objects.all()
+    serializer_class = RequestSerializer
+    permission_classes = [IsAuthenticated]
 
 
 class RequestViewSet(viewsets.ViewSet):
@@ -142,29 +130,15 @@ class RequestViewSet(viewsets.ViewSet):
                         status=status.HTTP_200_OK)
 
     def change_status(self, request, pk=None):
+        """
+        PATCH /api/requests/{id}/status/ — Changer le statut d'une demande
+        
+       
+        """
         instance = self.get_object(pk)
         if instance is None:
             return Response({"detail": "Demande non trouvée."},
                             status=status.HTTP_404_NOT_FOUND)
-
-        role = (request.headers.get("X-ROLE") or
-                request.query_params.get("role") or
-                "UTILISATEUR").upper()
-
-        if role != "GESTIONNAIRE":
-            return Response(
-                {"detail": "Changement de statut réservé au gestionnaire."},
-                status=status.HTTP_403_FORBIDDEN
-            )
-
-        user_id = request.headers.get("X-USER-ID") or \
-                  request.query_params.get("user_id")
-
-        if not user_id:
-            return Response(
-                {"detail": "X-USER-ID requis pour l'historique."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
 
         serializer = RequestStatusChangeSerializer(data=request.data)
         if not serializer.is_valid():
@@ -201,16 +175,10 @@ class RequestViewSet(viewsets.ViewSet):
         instance.status = new_status
         instance.save()
 
-        user = User.objects.filter(id=user_id).first()
-        if not user:
-            return Response(
-                {"detail": "Utilisateur invalide (X-USER-ID)."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
+        # Enregistrer le changement dans l'historique
         Historique.objects.create(
             demande=instance,
-            user=user,
+            user=request.user,
             ancien_statut=old_status,
             nouveau_statut=new_status,
             commentaire=comment,
@@ -219,35 +187,9 @@ class RequestViewSet(viewsets.ViewSet):
         if comment:
             Commentaire.objects.create(
                 demande=instance,
-                user=user,
+                user=request.user,
                 contenu=comment,
-                )
+            )
 
         return Response(RequestSerializer(instance).data,
                 status=status.HTTP_200_OK)
-
-
-from rest_framework.generics import RetrieveAPIView
-from rest_framework.permissions import AllowAny
-from apps.requests.models import Request
-from .serializers import RequestSerializer
-
-
-class RequestDetailView(RetrieveAPIView):
-    queryset = Request.objects.all()
-    serializer_class = RequestSerializer
-    permission_classes = [AllowAny]
-
-    def get_queryset(self):
-        role = (self.request.headers.get("X-ROLE") or "").upper()
-        user_id = self.request.headers.get("X-USER-ID")
-
-        qs = Request.objects.all()
-
-        if role == "GESTIONNAIRE":
-            return qs
-
-        if user_id:
-            return qs.filter(owner_id=user_id)
-
-        return qs.none()

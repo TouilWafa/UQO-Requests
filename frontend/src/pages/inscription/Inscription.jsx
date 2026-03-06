@@ -28,8 +28,8 @@ function Inscription() {
       newErrors.push('Email invalide');
     }
 
-    if (formData.password && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[a-zA-Z\d@$!%*?&]{8,}$/.test(formData.password)) {
-      newErrors.push('Mot de passe: 8+ chars, 1 maj, 1 min, 1 chiffre, 1 spécial');
+    if (formData.password && formData.password.length < 8) {
+      newErrors.push('Mot de passe: minimum 8 caractères');
     }
 
     if (formData.confirmPassword && formData.confirmPassword !== formData.password) {
@@ -83,9 +83,10 @@ function Inscription() {
 
       const full_name = `${formData.prenom} ${formData.nom}`.trim();
 
-      const res = await fetch("/api/register/", {
+      const res = await fetch("http://localhost:8000/api/auth/register/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           full_name,
           email: formData.email,

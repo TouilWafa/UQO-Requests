@@ -1,26 +1,21 @@
 // frontend/src/api/requests.js
+//
+// Note d'intégration:
+// - L'API backend est appelée en direct via API_BASE.
+// - L'authentification utilise des cookies HttpOnly (access/refresh).
+// - Chaque requête inclut `credentials: "include"` pour envoyer les cookies.
 
-const API_BASE = import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+const API_BASE = import.meta.env?.VITE_API_BASE_URL || "http://localhost:8000";
 
-function getCurrentUser() {
-  try {
-    return JSON.parse(localStorage.getItem("currentUser") || "null");
-  } catch {
-    return null;
-  }
-}
-
+/**
+ * Construit les headers pour les requêtes API.
+ * Les tokens JWT sont automatiquement envoyés dans les cookies HttpOnly.
+ */
 function buildHeaders(extra = {}) {
-  const u = getCurrentUser();
-
   const headers = {
     "Content-Type": "application/json",
     ...extra,
   };
-
-  const uid = u?.id ?? u?.user_id ?? u?.userId ?? u?.pk;
-  if (uid) headers["X-USER-ID"] = String(uid);
-  if (u?.role) headers["X-ROLE"] = String(u.role).toUpperCase();
 
   return headers;
 }
@@ -39,7 +34,7 @@ function formatDate(isoString) {
 }
 
 export function adaptRequest(apiReq) {
- return {
+  return {
     id: apiReq.id,
     titre: apiReq.title,
     description: apiReq.description,
@@ -55,9 +50,12 @@ export function adaptRequest(apiReq) {
   };
 }
 
+/**
+ * Liste les demandes.
+ * `role` est conservé pour compatibilité d'appel, même s'il n'est pas utilisé ici.
+ */
 export async function listRequests({ role } = {}) {
   const url = new URL(`${API_BASE}/api/requests/`);
-  if (role) url.searchParams.set("role", role);
 
   const headers = buildHeaders();
   delete headers["Content-Type"];  
@@ -65,6 +63,7 @@ export async function listRequests({ role } = {}) {
   const res = await fetch(url.toString(), {
     method: "GET",
     headers: headers,
+    credentials: "include",
   });
 
   const data = await res.json().catch(() => []);
@@ -84,19 +83,29 @@ export async function getRequest(id) {
   const headers = buildHeaders();
   delete headers["Content-Type"];
 
-  const res = await fetch(url, { method: "GET", headers });
+  const res = await fetch(url, {
+    method: "GET",
+    headers,
+    credentials: "include",
+  });
   const data = await res.json().catch(() => null);
 
-  if (!res.ok) throw new Error((data && data.detail) || "Erreur lors du chargement des détails.");
+  if (!res.ok) {
+    throw new Error((data && data.detail) || "Erreur lors du chargement des détails.");
+  }
   return adaptRequest(data);
 }
 
 
+/**
+ * Crée une nouvelle demande.
+ */
 export async function createRequest(payload) {
   const res = await fetch(`${API_BASE}/api/requests/`, {
     method: "POST",
     headers: buildHeaders(),
     body: JSON.stringify(payload),
+    credentials: "include",
   });
 
   const data = await res.json().catch(() => null);
@@ -116,11 +125,15 @@ export async function createRequest(payload) {
 }
 
 
+/**
+ * Change le statut d'une demande.
+ */
 export async function changeStatus(id, payload) {
   const res = await fetch(`${API_BASE}/api/requests/${id}/status/`, {
     method: "PATCH",
     headers: buildHeaders(),
     body: JSON.stringify(payload),
+    credentials: "include",
   });
 
   const data = await res.json().catch(() => null);

@@ -1,5 +1,34 @@
 # React + TypeScript + Vite
 
+## UQO-Requests — Notes d’intégration frontend
+
+Cette application frontend consomme l’API Django sur:
+
+- `http://localhost:8000` (valeur par défaut)
+- ou `VITE_API_BASE_URL` si définie
+
+### Authentification
+
+- Les tokens JWT ne sont pas stockés dans `localStorage`.
+- Le backend les place dans des cookies `HttpOnly` (`access`, `refresh`).
+- Les appels `fetch` vers l’API doivent inclure `credentials: "include"`.
+
+### Endpoints auth utilisés
+
+- `POST /api/auth/register/`
+- `POST /api/auth/login/`
+- `POST /api/auth/logout/`
+
+### Module API principal
+
+- `src/api/requests.js`
+  - `listRequests`
+  - `getRequest`
+  - `createRequest`
+  - `changeStatus`
+
+---
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

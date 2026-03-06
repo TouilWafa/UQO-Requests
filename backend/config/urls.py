@@ -4,8 +4,11 @@ from django.urls import path, include
 urlpatterns = [
     path("admin/", admin.site.urls),
 
-    # Auth / Users
-    path("api/", include("apps.users.urls")),
+    # Auth (registration + login)
+    path("api/auth/", include("apps.authentication.urls")),
+
+    # Users (profile, etc.)
+    path("api/users/", include("apps.users.urls")),
 
     # Autres apps
     path("api/requests/", include("apps.requests.urls")),

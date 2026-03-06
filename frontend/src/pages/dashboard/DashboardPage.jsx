@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import CreateRequest from "../../components/CreateRequest";
 import { listRequests } from "../../api/requests"; 
+import { clearAuthSession } from "../../utils/auth";
 import "./Dashboard.css";
 
 function statusUI(statut) {
@@ -30,7 +31,7 @@ export default function Dashboard() {
     return null;
   }
 
-  const isManager = currentUser.role === "gestionnaire";
+  const isManager = String(currentUser.role || "").toUpperCase() === "GESTIONNAIRE";
 
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -104,9 +105,24 @@ export default function Dashboard() {
   const demandesATraiter = soumises + enValidation;
   const demandesTraitees = cloturees;
 
-  const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    navigate("/login");
+  const handleLogout = async () => {
+    try {
+      // Notifier le serveur du logout (pour effacer les cookies)
+
+      await fetch("http://localhost:8000/api/auth/logout/", {
+        method: "POST",
+        credentials: "include",
+      }).catch(() => {
+
+        // Ignorer les erreurs réseau, le logout local continue
+      });
+    } finally {
+
+      // Effacer les données utilisateur du localStorage
+      
+      clearAuthSession();
+      navigate("/login");
+    }
   };
 
   // When CreateRequest succeeds: update list immediately
