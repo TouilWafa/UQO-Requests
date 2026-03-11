@@ -1,10 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import "./Layout.css";
-import { clearAuthSession, getCurrentUser } from "./utils/auth";
+import { useAuth } from "./contexts/AuthContext";
+import { apiPost } from "./api/apiClient";
 
 export default function Layout({ children }) {
   const navigate = useNavigate();
-  const currentUser = getCurrentUser();
+  const { currentUser, logout } = useAuth();
   const firstName =
     currentUser?.first_name ||
     currentUser?.prenom ||
@@ -13,16 +14,13 @@ export default function Layout({ children }) {
 
   const handleLogout = async () => {
     try {
-      // Notifier le serveur du logout (pour effacer les cookies)
-      await fetch("http://localhost:8000/api/auth/logout/", {
-        method: "POST",
-        credentials: "include",
-      }).catch(() => {
+      // Notifier le serveur du logout
+      await apiPost('/api/auth/logout/', {}).catch(() => {
         // Ignorer les erreurs réseau, le logout local continue
       });
     } finally {
-      // Effacer les données utilisateur du localStorage
-      clearAuthSession();
+      // Effacer l'état + localStorage
+      logout();
       navigate("/login");
     }
   };

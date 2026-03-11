@@ -3,28 +3,23 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 
 class CookieJWTAuthentication(JWTAuthentication):
     """
-    Authentication personnalisée pour SimpleJWT.
-    Cherche le token d'abord dans les cookies, puis dans le header Authorization.
-    Cela permet aux clients de stocker les tokens dans des cookies HttpOnly.
+    Authentification personnalisée pour SimpleJWT.
+    
+    Architecture: localStorage + State (côté client)
+    - Les tokens JWT sont stockés en localStorage (accessibles en JS)
+    - Envoyés via header Authorization: Bearer <token>
     """
 
     def authenticate(self, request):
         """
-        Authentifie la requête en cherchant le token JWT.
-        1. D'abord cherche dans le cookie 'access'
-        2. Ensuite cherche dans le header "Authorization: Bearer <token>"
+        Authentifie la requête en cherchant le token JWT dans le header.
         """
-        # 1. Chercher dans les cookies
-        raw_token = request.COOKIES.get("access")
+        # Cherche dans le header Authorization: Bearer <token>
+        header = self.get_header(request)
+        if header is None:
+            return None
         
-        if raw_token is None:
-            # 2. Fallback sur le header Authorization (comportement par défaut)
-            header = self.get_header(request)
-            if header is None:
-                return None
-            
-            raw_token = self.get_raw_token(header)
-        
+        raw_token = self.get_raw_token(header)
         if raw_token is None:
             return None
 

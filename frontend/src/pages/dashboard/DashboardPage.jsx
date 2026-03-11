@@ -1,8 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import CreateRequest from "../../components/CreateRequest";
-import { listRequests } from "../../api/requests"; 
-import { clearAuthSession } from "../../utils/auth";
+import { apiGet, apiPost } from "../../api/apiClient.js";
+import { useAuth } from "../../contexts/AuthContext";
+import { ErrorAlert } from "../../components/common/ErrorAlert.jsx";
+import { adaptRequest } from "../../api/requests";
 import "./Dashboard.css";
 
 function statusUI(statut) {
@@ -21,17 +23,12 @@ const countByStatus = (items, keyword) =>
 export default function Dashboard() {
   const [showForm, setShowForm] = useState(false);
   const navigate = useNavigate();
+  const { currentUser, logout } = useAuth();
 
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState("tous");
 
-  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
-  if (!currentUser) {
-    window.location.href = "/login";
-    return null;
-  }
-
-  const isManager = String(currentUser.role || "").toUpperCase() === "GESTIONNAIRE";
+  const isManager = String(currentUser?.role || "").toUpperCase() === "GESTIONNAIRE";
 
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,15 +43,17 @@ export default function Dashboard() {
         setLoading(true);
         setLoadError("");
 
-
-        const data = await listRequests({ role: isManager ? "GESTIONNAIRE" : "UTILISATEUR" });
-
+        const result = await apiGet('/api/requests/');
+        
         if (!alive) return;
-        setRequests(data);
-      } catch (e) {
-        if (!alive) return;
-        setLoadError(e?.message || "Erreur lors du chargement.");
-        setRequests([]);
+        
+        if (result.error) {
+          setLoadError(result.error);
+          setRequests([]);
+        } else {
+          const adaptedRequests = result.data.map(adaptRequest);
+          setRequests(adaptedRequests);
+        }
       } finally {
         if (!alive) return;
         setLoading(false);
@@ -64,7 +63,7 @@ export default function Dashboard() {
     return () => {
       alive = false;
     };
-  }, [isManager]);
+  }, []);
 
   const normalize = (v) => (v || "").toString().trim().toLowerCase();
 
@@ -108,19 +107,12 @@ export default function Dashboard() {
   const handleLogout = async () => {
     try {
       // Notifier le serveur du logout (pour effacer les cookies)
-
-      await fetch("http://localhost:8000/api/auth/logout/", {
-        method: "POST",
-        credentials: "include",
-      }).catch(() => {
-
+      await apiPost('/api/auth/logout/', {}).catch(() => {
         // Ignorer les erreurs réseau, le logout local continue
       });
     } finally {
-
-      // Effacer les données utilisateur du localStorage
-      
-      clearAuthSession();
+      // Effacer l'état + localStorage (hybride)
+      logout();
       navigate("/login");
     }
   };
@@ -230,23 +222,8 @@ export default function Dashboard() {
               />
             </div>
 
-            {/* Optional controlled load error */}
-            {loadError && (
-              <div
-                role="alert"
-                style={{
-                  padding: "12px 16px",
-                  marginBottom: "16px",
-                  borderRadius: "8px",
-                  backgroundColor: "#f8d7da",
-                  color: "#721c24",
-                  border: "1px solid #f5c6cb",
-                  fontSize: "0.95rem",
-                }}
-              >
-                {loadError}
-              </div>
-            )}
+            {/* Error Alert */}
+            <ErrorAlert message={loadError} onDismiss={() => setLoadError("")} />
 
             <div className="u3-innerCard u3-tableWrap">
               <table className="u3-table">
@@ -280,7 +257,7 @@ export default function Dashboard() {
                           Aucune demande à afficher
                         </div>
                         <div style={{ fontSize: 14 }}>
-                          {isManager ? "Il n’y a actuellement aucune demande." : "Vous n’avez aucune demande."}
+                          {isManager && isManager ? "Il n'y a actuellement aucune demande." : "Vous n'avez aucune demande."}
                         </div>
                       </td>
                     </tr>

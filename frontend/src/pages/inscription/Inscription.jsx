@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import './Inscription.css';
 import { Link, useNavigate } from "react-router-dom";
+import { apiPost } from "../../api/apiClient.js";
+import { ErrorAlert, SuccessAlert } from "../../components/common/ErrorAlert.jsx";
 
 function Inscription() {
   const navigate = useNavigate();
@@ -83,33 +85,20 @@ function Inscription() {
 
       const full_name = `${formData.prenom} ${formData.nom}`.trim();
 
-      const res = await fetch("http://localhost:8000/api/auth/register/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          full_name,
-          email: formData.email,
-          password: formData.password,
-          password_confirm: formData.confirmPassword,
-        }),
+      const result = await apiPost('/api/auth/register/', {
+        full_name,
+        email: formData.email,
+        password: formData.password,
+        password_confirm: formData.confirmPassword,
       });
 
-      let data = null;
-      try {
-        data = await res.json();
-      } catch {
-        data = null;
-      }
-
-      if (!res.ok) {
-        const msg = formatBackendErrors(data);
-        setSubmitError(msg);
+      if (result.error) {
+        setSubmitError(result.error);
         return;
       }
 
       // Succès
-      setSubmitSuccess(data?.message || "Inscription réussie.");
+      setSubmitSuccess(result.data?.message || "Inscription réussie.");
       // redirection login après un petit délai pour laisser voir le message
       setTimeout(() => navigate("/login"), 900);
 
@@ -141,18 +130,10 @@ function Inscription() {
         )}
 
         {/* Erreur submit serveur */}
-        {submitError && (
-          <div className="error-message server-error">
-            {submitError}
-          </div>
-        )}
+        <ErrorAlert message={submitError} onDismiss={() => setSubmitError(null)} />
 
         {/* Succès */}
-        {submitSuccess && (
-          <div className="success-message">
-            {submitSuccess} Redirection vers connexion...
-          </div>
-        )}
+        <SuccessAlert message={submitSuccess ? `${submitSuccess} Redirection...` : null} />
 
         {loading && <div className="success-message">Enregistrement...</div>}
 
