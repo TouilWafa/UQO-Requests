@@ -1,17 +1,18 @@
 # React + TypeScript + Vite
 
-## UQO-Requests — Notes d’intégration frontend
+## UQO-Requests - Notes d'intégration frontend
 
-Cette application frontend consomme l’API Django sur:
+Cette application frontend consomme l'API Django sur :
 
 - `http://localhost:8000` (valeur par défaut)
 - ou `VITE_API_BASE_URL` si définie
 
 ### Authentification
 
-- Les tokens JWT ne sont pas stockés dans `localStorage`.
-- Le backend les place dans des cookies `HttpOnly` (`access`, `refresh`).
-- Les appels `fetch` vers l’API doivent inclure `credentials: "include"`.
+- L'authentification utilise une approche hybride `localStorage + state`.
+- Le frontend stocke `access_token`, `refresh_token` et `currentUser` dans `localStorage`.
+- `AuthContext` maintient l'état d'authentification dans l'application React.
+- Les appels `fetch` vers l'API envoient le token via `Authorization: Bearer <token>`.
 
 ### Endpoints auth utilisés
 
@@ -33,12 +34,12 @@ This template provides a minimal setup to get React working in Vite with HMR and
 
 Currently, two official plugins are available:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs/) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
 ## React Compiler
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The React Compiler is not enabled on this template because of its impact on dev and build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
 ## Expanding the ESLint configuration
 
