@@ -1,7 +1,9 @@
 import { Link, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import "./RequestDetailPage.css";
-import { getRequest, changeStatus } from "../../api/requests";
+import { apiGet, apiPatch } from "../../api/apiClient.js";
+import { adaptRequest } from "../../api/requests";
+import { ErrorAlert } from "../../components/common/ErrorAlert.jsx";
 
 const normalizeText = (value = "") =>
   String(value ?? "")
@@ -77,12 +79,18 @@ export default function RequestDetailPage() {
       setLoading(true);
       setErrMsg("");
       try {
-        const data = await getRequest(id);
-        if (alive) setRequest(data);
-      } catch (e) {
-        if (alive) setErrMsg(e?.message || "Erreur inconnue.");
+        const result = await apiGet(`/api/requests/${id}/`);
+        
+        if (!alive) return;
+        
+        if (result.error) {
+          setErrMsg(result.error);
+        } else {
+          setRequest(adaptRequest(result.data));
+        }
       } finally {
-        if (alive) setLoading(false);
+        if (!alive) return;
+        setLoading(false);
       }
     })();
 
@@ -112,9 +120,9 @@ export default function RequestDetailPage() {
       <div className="page-wrapper">
         <div className="request-detail-container">
           <h1 className="page-title">Détails de la demande</h1>
+          <ErrorAlert message={errMsg} onDismiss={() => setErrMsg("")} />
           <div className="card empty-state-card">
             <p>Impossible de trouver la demande #{id}.</p>
-            {errMsg ? <p className="muted">{errMsg}</p> : null}
             <Link className="btn primary" to="/dashboard">
               ← Retour à la liste
             </Link>
@@ -308,57 +316,60 @@ export default function RequestDetailPage() {
           )}
         </section>
 
-        {isManager && (
-          <section className="card status-change-card">
-            <h2 className="section-title">Changer le statut</h2>
+        <section className="card status-change-card">
+          <h2 className="section-title">Changer le statut</h2>
 
-            <div className="status-change-form">
-              <select
-                value={nextStatus}
-                onChange={(e) => setNextStatus(e.target.value)}
-                className="status-select"
-              >
-                <option value="">-- Choisir --</option>
-                {STATUS_OPTIONS.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
+          <ErrorAlert message={statusSaving ? "" : errMsg} onDismiss={() => setErrMsg("")} />
 
-              <input
-                className="input status-comment"
-                placeholder="Commentaire (optionnel)"
-                value={statusComment}
-                onChange={(e) => setStatusComment(e.target.value)}
-              />
+          <div className="status-change-form">
+            <select
+              value={nextStatus}
+              onChange={(e) => setNextStatus(e.target.value)}
+              className="status-select"
+            >
+              <option value="">-- Choisir --</option>
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
 
-              <button
-                className="btn primary status-apply"
-                disabled={statusSaving || !nextStatus}
-                onClick={async () => {
-                  setStatusSaving(true);
-                  setErrMsg("");
-                  try {
-                    const updated = await changeStatus(request.id, {
-                      status: nextStatus,
-                      comment: statusComment,
-                    });
-                    setRequest(updated);
+            <input
+              className="input status-comment"
+              placeholder="Commentaire (optionnel)"
+              value={statusComment}
+              onChange={(e) => setStatusComment(e.target.value)}
+            />
+
+            <button
+              className="btn primary status-apply"
+              disabled={statusSaving || !nextStatus}
+              onClick={async () => {
+                setStatusSaving(true);
+                setErrMsg("");
+                try {
+                  const result = await apiPatch(`/api/requests/${request.id}/status/`, {
+                    status: nextStatus,
+                    comment: statusComment,
+                  });
+                  
+                  if (result.error) {
+                    setErrMsg(result.error);
+                  } else {
+                    setRequest(adaptRequest(result.data));
                     setStatusComment("");
                     setNextStatus("");
-                  } catch (e) {
-                    setErrMsg(e?.message || "Erreur statut.");
-                  } finally {
-                    setStatusSaving(false);
                   }
-                }}
-              >
-                Appliquer
-              </button>
-            </div>
-          </section>
-        )}
+                } finally {
+                  setStatusSaving(false);
+                }
+              }}
+            >
+              Appliquer
+            </button>
+          </div>
+        </section>
 
         <div className="footer-actions">
           <Link className="btn secondary" to="/dashboard">

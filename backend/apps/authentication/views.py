@@ -1,5 +1,5 @@
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -45,7 +45,7 @@ class LoginView(APIView):
     POST /api/auth/login/
     
     Authentification avec email + password.
-    Retourne user et définit des cookies HttpOnly pour les tokens.
+    Retourne user + tokens JWT en JSON (stockés en localStorage côté client).
     
     Expect: {
         "email": "alice@example.com",
@@ -53,13 +53,10 @@ class LoginView(APIView):
     }
     
     Response: {
-        "user": {
-            "id": 1,
-            "email": "alice@example.com",
-            "first_name": "Alice"
-        }
+        "user": {"id": 1, "email": "alice@example.com", "role": "UTILISATEUR"},
+        "access": "eyJ0eXAi...",
+        "refresh": "eyJ0eXAi..."
     }
-    Cookies (HttpOnly): access, refresh
     """
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -77,7 +74,8 @@ class LoginView(APIView):
         # Générer les tokens JWT
         refresh = RefreshToken.for_user(user)
 
-        response = Response(
+        # Retourner user + tokens en JSON (localStorage pour le frontend)
+        return Response(
             {
                 "user": {
                     "id": user.id,
@@ -86,47 +84,23 @@ class LoginView(APIView):
                     "last_name": user.last_name,
                     "role": getattr(user, "role", "UTILISATEUR"),
                 },
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
             },
             status=status.HTTP_200_OK,
         )
-
-        # Définir les cookies HttpOnly
-        response.set_cookie(
-            key="access",
-            value=str(refresh.access_token),
-            max_age=15 * 60,  # 15 minutes
-            secure=False,  # Set True en production avec HTTPS
-            httponly=True,
-            samesite="Lax",
-        )
-        response.set_cookie(
-            key="refresh",
-            value=str(refresh),
-            max_age=7 * 24 * 60 * 60,  # 7 jours
-            secure=False,  # Set True en production avec HTTPS
-            httponly=True,
-            samesite="Lax",
-        )
-
-        return response
 
 
 class LogoutView(APIView):
     """
     POST /api/auth/logout/
     
-    Efface les cookies HttpOnly contenant les tokens JWT.
+    Logout successif. Les tokens sont effacés côté client depuis localStorage.
     """
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        response = Response(
+        return Response(
             {"message": "Logout réussi."},
             status=status.HTTP_200_OK,
         )
-        
-        # Effacer les cookies HttpOnly
-        response.delete_cookie("access", samesite="Lax")
-        response.delete_cookie("refresh", samesite="Lax")
-        
-        return response

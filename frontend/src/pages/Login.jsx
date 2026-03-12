@@ -1,14 +1,19 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import "./Login.css"; 
-import { saveAuthSession } from "../utils/auth";
+import "./Login.css";
+import { useAuth } from "../contexts/AuthContext";
+import { apiPost } from "../api/apiClient.js";
+import { ErrorAlert } from "../components/common/ErrorAlert.jsx";
+
 function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errorEmail, setErrorEmail] = useState("");
-  const [errorPassword, setErrorPassword] = useState("");
+  const [error, setError] = useState("");
+  const [emailValidationError, setEmailValidationError] = useState("");
+  const [passwordValidationError, setPasswordValidationError] = useState("");
 
   const validate = () => {
     let valid = true;
@@ -16,73 +21,61 @@ function Login() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!email) {
-      setErrorEmail("Veuillez remplir le champ Email");
+      setEmailValidationError("Veuillez remplir le champ Email");
       valid = false;
     } else if (!emailRegex.test(email)) {
-      setErrorEmail("Email incorrect");
+      setEmailValidationError("Email incorrect");
       valid = false;
     } else {
-      setErrorEmail("");
+      setEmailValidationError("");
     }
 
     if (!password) {
-      setErrorPassword("Veuillez remplir le champ Mot de passe");
+      setPasswordValidationError("Veuillez remplir le champ Mot de passe");
       valid = false;
     } else {
-      setErrorPassword("");
+      setPasswordValidationError("");
     }
 
     return valid;
   };
 
-    const handleSubmit = async (e) => { 
+  const handleSubmit = async (e) => { 
     e.preventDefault();
     if (!validate()) return;
-    try {
-      const res = await fetch("http://localhost:8000/api/auth/login/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          password,
-        }),
-      });
+    
+    setError(""); // Clear previous error
+    
+    const result = await apiPost('/api/auth/login/', {
+      email: email.trim().toLowerCase(),
+      password,
+    });
 
-      const data = await res.json().catch(() => null);
-
-      if (!res.ok) {
-        const msg =
-          (data?.errors && Object.values(data.errors).flat().join(" ")) ||
-          data?.detail ||
-          "Email ou mot de passe incorrect";
-        setErrorPassword(msg);
-        return;
-      }
-
-      // Sauvegarde uniquement les infos utilisateur
-      // Les tokens sont stockés dans les cookies HttpOnly (géré côté serveur)
-      if (data?.user) {
-        saveAuthSession({
-          user: data.user,
-        });
-        
-        setErrorEmail("");
-        setErrorPassword("");
-        navigate("/dashboard");
-      } else {
-        setErrorPassword("Erreur: données utilisateur manquantes");
-      }
-    } catch {
-      setErrorPassword("Erreur réseau. Réessayez.");
+    if (result.error) {
+      setError(result.error);
+      return;
     }
+
+    // Mise à jour du State + localStorage (hybride)
+    // Les tokens sont stockés en localStorage (accessibles en JS)
+    if (result.data?.user && result.data?.access) {
+      login(result.data.user, result.data.access, result.data.refresh);
+      
+      setEmailValidationError("");
+      setPasswordValidationError("");
+      navigate("/dashboard");
+    } else {
+      setError("Erreur: données utilisateur ou tokens manquantes");
     }
+  };
 
 
   return (
     <div className="container">
       <form className="form" onSubmit={handleSubmit}>
         <h2>Connexion</h2>
+
+        <ErrorAlert message={error} onDismiss={() => setError("")} />
 
         <div className="input-group">
           <input
@@ -91,7 +84,7 @@ function Login() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          {errorEmail && <p className="error">{errorEmail}</p>}
+          {emailValidationError && <p className="error">{emailValidationError}</p>}
         </div>
 
         <div className="input-group">
@@ -101,9 +94,9 @@ function Login() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {errorPassword && (
+          {passwordValidationError && (
             <p className="error" style={{ whiteSpace: "pre-line" }}>
-              {errorPassword}
+              {passwordValidationError}
             </p>
           )}
         </div>

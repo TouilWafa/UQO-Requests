@@ -1,7 +1,7 @@
 from rest_framework.generics import ListAPIView, CreateAPIView, ListCreateAPIView, RetrieveAPIView
 from rest_framework import viewsets, status, serializers
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth import get_user_model
 
 from apps.requests.models import Request
@@ -21,25 +21,18 @@ class RequestListOnlyView(ListAPIView):
     GET /api/requests/list/
     """
     serializer_class = RequestListSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        role = (self.request.headers.get("X-ROLE") or
-                self.request.query_params.get("role") or
-                "UTILISATEUR").upper()
-
-        user_id = self.request.headers.get("X-USER-ID") or \
-                  self.request.query_params.get("user_id")
+        user = self.request.user
+        role = user.role
 
         qs = Request.objects.all().order_by("-created_at")
 
         if role == "GESTIONNAIRE":
             return qs.exclude(status=Request.RequestStatus.BROUILLON)
 
-        if user_id:
-            return qs.filter(owner_id=user_id)
-
-        return qs.none()
+        return qs.filter(owner=user)
 
 
 class RequestCreateView(CreateAPIView):
@@ -47,20 +40,10 @@ class RequestCreateView(CreateAPIView):
     POST /api/requests/create/
     """
     serializer_class = RequestListSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def perform_create(self, serializer):
-        user_id = self.request.headers.get("X-USER-ID") or \
-                  self.request.query_params.get("user_id")
-
-        if not user_id:
-            raise serializers.ValidationError({"detail": "X-USER-ID requis."})
-
-        user = User.objects.filter(id=user_id).first()
-        if not user:
-            raise serializers.ValidationError({"detail": "Utilisateur invalide."})
-
-        serializer.save(owner=user)
+        serializer.save(owner=self.request.user)
 
 
 class RequestListView(ListCreateAPIView):
@@ -75,8 +58,11 @@ class RequestListView(ListCreateAPIView):
         return RequestSerializer if self.request.method == "POST" else RequestListSerializer
 
     def get_queryset(self):
-       
-        return Request.objects.all().order_by("-created_at")
+        user = self.request.user
+
+        if user.role in ["GESTIONNAIRE", "ADMIN"]:
+            return Request.objects.all().order_by("-created_at")
+        return Request.objects.filter(owner=user).order_by("-created_at")
 
     def perform_create(self, serializer):
         
@@ -89,13 +75,21 @@ class RequestDetailView(RetrieveAPIView):
     
    
     """
-    queryset = Request.objects.all()
     serializer_class = RequestSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+
+        if user.role in ["GESTIONNAIRE", "ADMIN"]:
+            return Request.objects.all()
+
+        return Request.objects.filter(owner=user)
 
 
 class RequestViewSet(viewsets.ViewSet):
 
+    permission_classes = [IsAuthenticated]
     def get_object(self, pk):
         try:
             return Request.objects.get(pk=pk)
@@ -105,30 +99,46 @@ class RequestViewSet(viewsets.ViewSet):
     def update(self, request, pk=None):
         instance = self.get_object(pk)
         if instance is None:
-            return Response({"detail": "Demande non trouvée."},
-                            status=status.HTTP_404_NOT_FOUND)
+          return Response(
+            {"detail": "Demande non trouvée."},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+        user = request.user
+        if user.role not in ["GESTIONNAIRE", "ADMIN"] and instance.owner != user:
+            return Response(
+            {"detail": "Accès refusé : vous ne pouvez modifier que vos propres demandes."},
+            status=status.HTTP_403_FORBIDDEN
+           )
+
+        if user.role == "UTILISATEUR" and instance.status != Request.RequestStatus.SOUMISE:
+            return Response(
+            {"detail": "Modification interdite : seule une demande soumise peut être modifiée."},
+            status=status.HTTP_403_FORBIDDEN
+        )
 
         allowed_fields = ["title", "description", "type"]
         update_data = {f: request.data[f] for f in allowed_fields if f in request.data}
-
         if not update_data:
             return Response(
-                {"detail": "Aucun champ valide à mettre à jour."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            {"detail": "Aucun champ valide à mettre à jour."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
-        serializer = RequestSerializer(instance,
-                                       data=update_data,
-                                       partial=True)
+        serializer = RequestSerializer(instance, data=update_data, partial=True)
 
         if not serializer.is_valid():
-            return Response(serializer.errors,
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
         serializer.save()
-        return Response(RequestListSerializer(instance).data,
-                        status=status.HTTP_200_OK)
-
+        return Response(
+           RequestListSerializer(instance).data,
+           status=status.HTTP_200_OK
+    )
+    
     def change_status(self, request, pk=None):
         """
         PATCH /api/requests/{id}/status/ — Changer le statut d'une demande
@@ -139,7 +149,11 @@ class RequestViewSet(viewsets.ViewSet):
         if instance is None:
             return Response({"detail": "Demande non trouvée."},
                             status=status.HTTP_404_NOT_FOUND)
-
+        if request.user.role not in ["GESTIONNAIRE", "ADMIN"]:
+            return Response(
+            {"detail": "Accès refusé : seul un gestionnaire peut changer le statut d'une demande."},
+            status=status.HTTP_403_FORBIDDEN
+        )
         serializer = RequestStatusChangeSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors,

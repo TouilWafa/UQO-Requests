@@ -164,6 +164,11 @@ REST_FRAMEWORK = {
 }
 
 # SimpleJWT Configuration
+# Architecture hybride localStorage + State:
+# - Tokens JWT stockés en localStorage (côté client)
+# - Envoyés via header Authorization: Bearer <token>
+# - Access token: 15 minutes (court terme)
+# - Refresh token: 7 jours (long terme)
 from datetime import timedelta
 
 SIMPLE_JWT = {
