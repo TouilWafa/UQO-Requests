@@ -12,4 +12,5 @@ urlpatterns = [
 
     # Autres apps
     path("api/requests/", include("apps.requests.urls")),
+    path("api/", include("apps.comments.urls")),
 ]
