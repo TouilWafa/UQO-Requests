@@ -1,4 +1,5 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
 import "./Layout.css";
 import { useAuth } from "./contexts/AuthContext";
 import { apiPost } from "./api/apiClient";
@@ -14,12 +15,8 @@ export default function Layout({ children }) {
 
   const handleLogout = async () => {
     try {
-      // Notifier le serveur du logout
-      await apiPost('/api/auth/logout/', {}).catch(() => {
-        // Ignorer les erreurs réseau, le logout local continue
-      });
+      await apiPost("/api/auth/logout/", {}).catch(() => {});
     } finally {
-      // Effacer l'état + localStorage
       logout();
       navigate("/login");
     }
@@ -28,17 +25,18 @@ export default function Layout({ children }) {
   return (
     <div className="app-shell">
       <header className="app-header">
-  <div className="app-brand">UQO-REQUESTS</div>
+        <div className="app-brand">UQO-REQUESTS</div>
 
-  <div className="app-header-right">
-    <div className="app-user">{firstName ? `Bonjour ${firstName}` : ""}</div>
-
-    <button className="app-logout" onClick={handleLogout}>
-      Se déconnecter
-    </button>
-  </div>
-</header>
-
+        <div className="app-header-right">
+          <div className="app-user">{firstName ? `Bonjour ${firstName}` : ""}</div>
+          <Link className="app-nav-link" to="/profil">
+            Profil
+          </Link>
+          <button className="app-logout" onClick={handleLogout}>
+            Se deconnecter
+          </button>
+        </div>
+      </header>
 
       <main className="app-content">{children}</main>
 

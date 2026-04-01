@@ -1,10 +1,10 @@
-import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useMemo, useState } from "react";
-import CreateRequest from "../../components/CreateRequest";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+
 import { apiGet, apiPost } from "../../api/apiClient.js";
-import { useAuth } from "../../contexts/AuthContext";
-import { ErrorAlert } from "../../components/common/ErrorAlert.jsx";
 import { adaptRequest } from "../../api/requests";
+import { ErrorAlert } from "../../components/common/ErrorAlert.jsx";
+import { useAuth } from "../../contexts/AuthContext";
 import "./Dashboard.css";
 
 function statusUI(statut) {
@@ -18,23 +18,22 @@ function statusUI(statut) {
 }
 
 const countByStatus = (items, keyword) =>
-  items.filter((x) => (x.statut || "").toLowerCase().includes(keyword)).length;
+  items.filter((item) => (item.statut || "").toLowerCase().includes(keyword)).length;
 
 export default function Dashboard() {
-  const [showForm, setShowForm] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentUser, logout } = useAuth();
 
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState("tous");
-
-  const isManager = String(currentUser?.role || "").toUpperCase() === "GESTIONNAIRE";
-
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
-  //  LOAD from backend
+  const isManager = ["GESTIONNAIRE", "ADMIN"].includes(String(currentUser?.role || "").toUpperCase());
+  const isManagerRoute = location.pathname.startsWith("/gestion");
+
   useEffect(() => {
     let alive = true;
 
@@ -43,20 +42,19 @@ export default function Dashboard() {
         setLoading(true);
         setLoadError("");
 
-        const result = await apiGet('/api/requests/');
-        
+        const result = await apiGet("/api/requests/");
         if (!alive) return;
-        
+
         if (result.error) {
           setLoadError(result.error);
           setRequests([]);
         } else {
-          const adaptedRequests = result.data.map(adaptRequest);
-          setRequests(adaptedRequests);
+          setRequests(result.data.map(adaptRequest));
         }
       } finally {
-        if (!alive) return;
-        setLoading(false);
+        if (alive) {
+          setLoading(false);
+        }
       }
     })();
 
@@ -65,37 +63,35 @@ export default function Dashboard() {
     };
   }, []);
 
-  const normalize = (v) => (v || "").toString().trim().toLowerCase();
+  const normalize = (value) => (value || "").toString().trim().toLowerCase();
 
-  const matchesQuery = (r) => {
+  const matchesQuery = (requestItem) => {
     const needle = normalize(q);
     if (!needle) return true;
 
     return (
-      normalize(r.id).includes(needle) ||
-      normalize(r.titre).includes(needle) ||
-      normalize(r.type).includes(needle) ||
-      normalize(r.statut).includes(needle) ||
-      (isManager && normalize(r.requester).includes(needle))
+      normalize(requestItem.id).includes(needle) ||
+      normalize(requestItem.titre).includes(needle) ||
+      normalize(requestItem.type).includes(needle) ||
+      normalize(requestItem.statut).includes(needle) ||
+      (isManager && normalize(requestItem.requester).includes(needle))
     );
   };
 
-  const matchesStatus = (r) => {
-    const s = normalize(r.statut);
+  const matchesStatus = (requestItem) => {
+    const status = normalize(requestItem.statut);
     if (statusFilter === "tous") return true;
-    if (statusFilter === "ouvert") return !s.includes("clotur");
-    if (statusFilter === "cloture") return s.includes("clotur");
-    if (statusFilter === "brouillon") return s.includes("brouillon");
+    if (statusFilter === "ouvert") return !status.includes("clotur");
+    if (statusFilter === "cloture") return status.includes("clotur");
+    if (statusFilter === "brouillon") return status.includes("brouillon");
     return true;
   };
 
-  const visibleRequestsBase = requests;
-
   const visibleRequests = isManager
-    ? visibleRequestsBase.filter((r) => !normalize(r.statut).includes("brouillon"))
-    : visibleRequestsBase;
+    ? requests.filter((requestItem) => !normalize(requestItem.statut).includes("brouillon"))
+    : requests;
 
-  const tableRequests = visibleRequests.filter((r) => matchesQuery(r) && matchesStatus(r));
+  const tableRequests = visibleRequests.filter((requestItem) => matchesQuery(requestItem) && matchesStatus(requestItem));
 
   const soumises = countByStatus(visibleRequests, "soumis");
   const enValidation = countByStatus(visibleRequests, "validation");
@@ -106,21 +102,11 @@ export default function Dashboard() {
 
   const handleLogout = async () => {
     try {
-      // Notifier le serveur du logout (pour effacer les cookies)
-      await apiPost('/api/auth/logout/', {}).catch(() => {
-        // Ignorer les erreurs réseau, le logout local continue
-      });
+      await apiPost("/api/auth/logout/", {}).catch(() => {});
     } finally {
-      // Effacer l'état + localStorage (hybride)
       logout();
       navigate("/login");
     }
-  };
-
-  // When CreateRequest succeeds: update list immediately
-  const handleCreated = (created) => {
-    setRequests((prev) => [created, ...prev]);
-    setShowForm(false);
   };
 
   return (
@@ -128,7 +114,7 @@ export default function Dashboard() {
       <div className="u3-container">
         <div className="u3-header">
           <h1 className="u3-title">
-            {isManager ? "Tableau de bord – Gestionnaire" : "Tableau de bord"}
+            {isManagerRoute ? "Parcours gestionnaire" : isManager ? "Tableau de bord - Gestionnaire" : "Tableau de bord"}
           </h1>
         </div>
       </div>
@@ -138,56 +124,30 @@ export default function Dashboard() {
           <section className="u3-mainCol">
             {!isManager && (
               <div className="u3-innerCard">
-                <div
-                  className="u3-toolbar"
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => setShowForm(!showForm)}
-                >
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    <span style={{ marginRight: "10px", color: "var(--accent)", fontSize: "16px" }}>
-                      {showForm ? "▼" : "▶"}
-                    </span>
-                    <div className="u3-statLabel" style={{ margin: 0 }}>
-                      Créer une nouvelle demande
-                    </div>
+                <div className="u3-toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div className="u3-statLabel" style={{ margin: 0 }}>
+                    Creer une nouvelle demande
                   </div>
-                  <div className="u3-meta" style={{ color: "var(--muted)" }}>
-                    {showForm ? "Cliquez pour masquer" : "Cliquez pour développer"}
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    maxHeight: showForm ? "1000px" : "0",
-                    overflow: "hidden",
-                    transition: "max-height 0.3s ease-in-out",
-                  }}
-                >
-                  {showForm && <CreateRequest onCreated={handleCreated} />}
+                  <Link className="u3-link" to="/demandes/nouvelle">
+                    Ouvrir le formulaire
+                  </Link>
                 </div>
               </div>
             )}
 
             <div className="u3-sectionHead">
-              <div className="u3-sectionTitle">
-                {isManager ? "Toutes les demandes" : "Mes demandes"}
-              </div>
+              <div className="u3-sectionTitle">{isManager ? "Toutes les demandes" : "Mes demandes"}</div>
             </div>
 
             <div className="u3-kpiRow">
               {isManager ? (
                 <>
                   <div className="u3-kpiCard">
-                    <div className="u3-statLabel">Demandes à traiter</div>
+                    <div className="u3-statLabel">Demandes a traiter</div>
                     <div className="u3-statValue closed">{demandesATraiter}</div>
                   </div>
                   <div className="u3-kpiCard">
-                    <div className="u3-statLabel">Demandes traitées</div>
+                    <div className="u3-statLabel">Demandes traitees</div>
                     <div className="u3-statValue success">{demandesTraitees}</div>
                   </div>
                 </>
@@ -206,7 +166,7 @@ export default function Dashboard() {
                     <div className="u3-statValue muted">{brouillons}</div>
                   </div>
                   <div className="u3-kpiCard">
-                    <div className="u3-statLabel">Clôturées</div>
+                    <div className="u3-statLabel">Cloturees</div>
                     <div className="u3-statValue closed">{cloturees}</div>
                   </div>
                 </>
@@ -214,15 +174,9 @@ export default function Dashboard() {
             </div>
 
             <div className="u3-filterBar">
-              <input
-                className="u3-search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Rechercher"
-              />
+              <input className="u3-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher" />
             </div>
 
-            {/* Error Alert */}
             <ErrorAlert message={loadError} onDismiss={() => setLoadError("")} />
 
             <div className="u3-innerCard u3-tableWrap">
@@ -234,8 +188,8 @@ export default function Dashboard() {
                     <th>Titre</th>
                     <th>Type</th>
                     <th>Statut</th>
-                    <th>Date création</th>
-                    <th>Dernière modification</th>
+                    <th>Date creation</th>
+                    <th>Derniere modification</th>
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -244,50 +198,39 @@ export default function Dashboard() {
                   {loading ? (
                     <tr>
                       <td colSpan={isManager ? 8 : 7} style={{ padding: "24px", textAlign: "center", color: "var(--muted)" }}>
-                        Chargement…
+                        Chargement...
                       </td>
                     </tr>
                   ) : tableRequests.length === 0 ? (
                     <tr>
-                      <td
-                        colSpan={isManager ? 8 : 7}
-                        style={{ padding: "24px", textAlign: "center", color: "var(--muted)" }}
-                      >
-                        <div style={{ fontWeight: 600, marginBottom: 6 }}>
-                          Aucune demande à afficher
-                        </div>
+                      <td colSpan={isManager ? 8 : 7} style={{ padding: "24px", textAlign: "center", color: "var(--muted)" }}>
+                        <div style={{ fontWeight: 600, marginBottom: 6 }}>Aucune demande a afficher</div>
                         <div style={{ fontSize: 14 }}>
-                          {isManager && isManager ? "Il n'y a actuellement aucune demande." : "Vous n'avez aucune demande."}
+                          {isManager ? "Il n'y a actuellement aucune demande." : "Vous n'avez aucune demande."}
                         </div>
                       </td>
                     </tr>
                   ) : (
-                    tableRequests.map((req) => {
-                      const { dot } = statusUI(req.statut);
+                    tableRequests.map((requestItem) => {
+                      const { dot } = statusUI(requestItem.statut);
 
                       return (
-                        <tr key={req.id}>
-                          <td className="u3-id">{req.id}</td>
-
-                          {isManager && (
-                            <td>
-                              <div>{req.requester || "—"}</div>
-                            </td>
-                          )}
-
-                          <td>{req.titre}</td>
-                          <td>{req.type}</td>
+                        <tr key={requestItem.id}>
+                          <td className="u3-id">{requestItem.id}</td>
+                          {isManager && <td><div>{requestItem.requester || "-"}</div></td>}
+                          <td>{requestItem.titre}</td>
+                          <td>{requestItem.type}</td>
                           <td>
                             <span className="u3-chip">
                               <span className="u3-dot" style={{ background: dot }} />
-                              {req.statut}
+                              {requestItem.statut}
                             </span>
                           </td>
-                          <td>{req.dateCreation}</td>
-                          <td>{req.dateMaj}</td>
+                          <td>{requestItem.dateCreation}</td>
+                          <td>{requestItem.dateMaj}</td>
                           <td>
-                            <Link className="u3-link" to={`/demandes/${req.id}`}>
-                              Voir détails
+                            <Link className="u3-link" to={`/demandes/${requestItem.id}`}>
+                              Voir details
                             </Link>
                           </td>
                         </tr>
@@ -296,6 +239,12 @@ export default function Dashboard() {
                   )}
                 </tbody>
               </table>
+            </div>
+
+            <div className="footer-actions">
+              <button className="btn secondary" onClick={handleLogout} type="button">
+                Se deconnecter
+              </button>
             </div>
           </section>
         </div>

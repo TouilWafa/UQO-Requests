@@ -1,21 +1,16 @@
-// frontend/src/api/requests.js
-//
-// Note d'intégration:
-// - L'API backend est appelée en direct via API_BASE.
-// - L'authentification utilise des cookies HttpOnly (access/refresh).
-// - Chaque requête inclut `credentials: "include"` pour envoyer les cookies.
-
 const API_BASE = import.meta.env?.VITE_API_BASE_URL || "http://localhost:8000";
+const ACCESS_TOKEN_KEY = "access_token";
 
-/**
- * Construit les headers pour les requêtes API.
- * Les tokens JWT sont automatiquement envoyés dans les cookies HttpOnly.
- */
 function buildHeaders(extra = {}) {
+  const token = localStorage.getItem(ACCESS_TOKEN_KEY);
   const headers = {
     "Content-Type": "application/json",
     ...extra,
   };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
 
   return headers;
 }
@@ -50,20 +45,14 @@ export function adaptRequest(apiReq) {
   };
 }
 
-/**
- * Liste les demandes.
- * `role` est conservé pour compatibilité d'appel, même s'il n'est pas utilisé ici.
- */
 export async function listRequests({ role } = {}) {
   const url = new URL(`${API_BASE}/api/requests/`);
-
   const headers = buildHeaders();
-  delete headers["Content-Type"];  
+  delete headers["Content-Type"];
 
   const res = await fetch(url.toString(), {
     method: "GET",
-    headers: headers,
-    credentials: "include",
+    headers,
   });
 
   const data = await res.json().catch(() => []);
@@ -79,33 +68,26 @@ export async function listRequests({ role } = {}) {
 
 export async function getRequest(id) {
   const url = `${API_BASE}/api/requests/${id}/`;
-
   const headers = buildHeaders();
   delete headers["Content-Type"];
 
   const res = await fetch(url, {
     method: "GET",
     headers,
-    credentials: "include",
   });
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    throw new Error((data && data.detail) || "Erreur lors du chargement des détails.");
+    throw new Error((data && data.detail) || "Erreur lors du chargement des details.");
   }
   return adaptRequest(data);
 }
 
-
-/**
- * Crée une nouvelle demande.
- */
 export async function createRequest(payload) {
   const res = await fetch(`${API_BASE}/api/requests/`, {
     method: "POST",
     headers: buildHeaders(),
     body: JSON.stringify(payload),
-    credentials: "include",
   });
 
   const data = await res.json().catch(() => null);
@@ -114,26 +96,21 @@ export async function createRequest(payload) {
     const msg =
       (data && data.detail) ||
       (data && Object.values(data).flat().join(" ")) ||
-      "Erreur lors de la création.";
+      "Erreur lors de la creation.";
     const err = new Error(msg);
     err.status = res.status;
     err.data = data;
     throw err;
   }
 
-  return adaptRequest(data); 
+  return adaptRequest(data);
 }
 
-
-/**
- * Change le statut d'une demande.
- */
 export async function changeStatus(id, payload) {
   const res = await fetch(`${API_BASE}/api/requests/${id}/status/`, {
     method: "PATCH",
     headers: buildHeaders(),
     body: JSON.stringify(payload),
-    credentials: "include",
   });
 
   const data = await res.json().catch(() => null);
