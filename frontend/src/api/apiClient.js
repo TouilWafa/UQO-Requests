@@ -1,7 +1,7 @@
 /**
  * Helper pour les appels API avec gestion d'erreurs centralisée
  */
-import { handleApiResponse, ApiError, isAuthError } from "../utils/errorHandler.js";
+import { handleApiResponse, isAuthError } from "../utils/errorHandler.js";
 
 const API_BASE = import.meta.env?.VITE_API_BASE_URL || "http://localhost:8000";
 
@@ -49,7 +49,7 @@ export async function apiFetch(endpoint, options = {}) {
     }
 
     return result;
-  } catch (err) {
+  } catch {
     return {
       status: 0,
       data: {},

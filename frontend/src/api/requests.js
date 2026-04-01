@@ -45,7 +45,7 @@ export function adaptRequest(apiReq) {
   };
 }
 
-export async function listRequests({ role } = {}) {
+export async function listRequests() {
   const url = new URL(`${API_BASE}/api/requests/`);
   const headers = buildHeaders();
   delete headers["Content-Type"];
