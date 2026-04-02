@@ -1,21 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { apiGet, apiPut } from "../../api/apiClient.js";
 import { ErrorAlert } from "../../components/common/ErrorAlert.jsx";
+import { useAuth } from "../../contexts/AuthContext.jsx";
 
 const normalizeRole = (role) => String(role || "").toUpperCase();
 
 export default function EditRequestPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const currentUser = useMemo(() => {
-    try {
-      return JSON.parse(localStorage.getItem("currentUser") || "null");
-    } catch {
-      return null;
-    }
-  }, []);
+  const { currentUser } = useAuth();
 
   const [form, setForm] = useState({ title: "", description: "", type: "LOGICIEL", status: "" });
   const [loading, setLoading] = useState(true);

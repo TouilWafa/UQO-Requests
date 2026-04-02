@@ -2,10 +2,9 @@
  * Helper pour les appels API avec gestion d'erreurs centralisée
  */
 import { handleApiResponse, isAuthError } from "../utils/errorHandler.js";
+import { clearAuthSession, getAccessToken } from "../utils/auth.js";
 
 const API_BASE = import.meta.env?.VITE_API_BASE_URL || "http://localhost:8000";
-
-const ACCESS_TOKEN_KEY = "access_token";
 
 /**
  * Effectue une requête API avec gestion d'erreur centralisée
@@ -17,8 +16,8 @@ const ACCESS_TOKEN_KEY = "access_token";
 export async function apiFetch(endpoint, options = {}) {
   const url = `${API_BASE}${endpoint}`;
   
-  // Récupérer le token depuis localStorage
-  const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+  // Récupérer le token depuis le stockage de session partagé
+  const token = getAccessToken();
   
   const headers = {
     "Content-Type": "application/json",
@@ -40,10 +39,7 @@ export async function apiFetch(endpoint, options = {}) {
 
     // Si 401: l'utilisateur doit se reconnecter
     if (isAuthError(response.status)) {
-      // Effacer le token du localStorage
-      localStorage.removeItem(ACCESS_TOKEN_KEY);
-      localStorage.removeItem("refresh_token");
-      localStorage.removeItem("currentUser");
+      clearAuthSession();
       // Déclencher redirection login
       window.dispatchEvent(new CustomEvent("auth:logout", { detail: result.error }));
     }
