@@ -1,10 +1,11 @@
 import { Link, useParams } from "react-router-dom";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import "./RequestDetailPage.css";
 import { apiGet, apiPatch, apiPost } from "../../api/apiClient.js";
 import { adaptRequest } from "../../api/requests";
 import { ErrorAlert } from "../../components/common/ErrorAlert.jsx";
+import { useAuth } from "../../contexts/AuthContext.jsx";
 
 const normalizeText = (value = "") =>
   String(value ?? "")
@@ -30,13 +31,7 @@ const formatDate = (iso) => {
 
 export default function RequestDetailPage() {
   const { id } = useParams();
-  const currentUser = useMemo(() => {
-    try {
-      return JSON.parse(localStorage.getItem("currentUser") || "null");
-    } catch {
-      return null;
-    }
-  }, []);
+  const { currentUser } = useAuth();
 
   const isManager = ["GESTIONNAIRE", "ADMIN"].includes(String(currentUser?.role || "").toUpperCase());
 
