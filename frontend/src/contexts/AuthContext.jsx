@@ -1,10 +1,12 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import {
+  clearAuthSession,
+  getStoredAuthSession,
+  isAuthenticated as hasStoredAuthSession,
+  saveAuthSession,
+} from "../utils/auth.js";
 
 const AuthContext = createContext();
-
-const CURRENT_USER_KEY = "currentUser";
-const ACCESS_TOKEN_KEY = "access_token";
-const REFRESH_TOKEN_KEY = "refresh_token";
 
 /**
  * AuthProvider - Gestion hybride localStorage + State
@@ -29,48 +31,18 @@ export function AuthProvider({ children }) {
 
   // 1. HYDRATION - Au montage: charger depuis localStorage
   useEffect(() => {
-    const storedUser = localStorage.getItem(CURRENT_USER_KEY);
-    const storedAccess = localStorage.getItem(ACCESS_TOKEN_KEY);
-    const storedRefresh = localStorage.getItem(REFRESH_TOKEN_KEY);
-    
-    if (storedUser) {
-      try {
-        setCurrentUser(JSON.parse(storedUser));
-      } catch {
-        localStorage.removeItem(CURRENT_USER_KEY);
-      }
-    }
-    
-    if (storedAccess) setAccessToken(storedAccess);
-    if (storedRefresh) setRefreshToken(storedRefresh);
-    
+    const session = getStoredAuthSession();
+
+    setCurrentUser(session.currentUser);
+    setAccessToken(session.accessToken);
+    setRefreshToken(session.refreshToken);
     setIsLoading(false);
   }, []);
 
   // 2. SYNCHRONISATION - À chaque changement d'état
   useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
-    } else {
-      localStorage.removeItem(CURRENT_USER_KEY);
-    }
-  }, [currentUser]);
-
-  useEffect(() => {
-    if (accessToken) {
-      localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-    } else {
-      localStorage.removeItem(ACCESS_TOKEN_KEY);
-    }
-  }, [accessToken]);
-
-  useEffect(() => {
-    if (refreshToken) {
-      localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-    } else {
-      localStorage.removeItem(REFRESH_TOKEN_KEY);
-    }
-  }, [refreshToken]);
+    saveAuthSession({ user: currentUser, accessToken, refreshToken });
+  }, [currentUser, accessToken, refreshToken]);
 
   const login = (user, access, refresh) => {
     // State + localStorage (hybride)
@@ -84,6 +56,7 @@ export function AuthProvider({ children }) {
     setCurrentUser(null);
     setAccessToken(null);
     setRefreshToken(null);
+    clearAuthSession();
   };
 
   const value = {
@@ -91,7 +64,7 @@ export function AuthProvider({ children }) {
     accessToken,
     refreshToken,
     isLoading,
-    isAuthenticated: currentUser !== null && accessToken !== null,
+    isAuthenticated: hasStoredAuthSession() || (currentUser !== null && accessToken !== null),
     login,
     logout,
   };
