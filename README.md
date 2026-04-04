@@ -1,15 +1,15 @@
 # UQO-Requests
 
-Application de gestion des demandes internes de l'UQO (materiel, logiciel, remboursement, autre) avec architecture frontend/backend.
+UQO-Requests est une application de gestion de demandes internes avec une interface React et une API Django REST. On y retrouve l'authentification, la gestion des utilisateurs, la creation de demandes, les commentaires et l'historique associe.
 
-## Architecture actuelle
+## Stack du projet
 
-- Frontend : React 19 + Vite (JavaScript)
+- Frontend : React 19 + Vite
 - Backend : Django + Django REST Framework
-- Authentification : JWT via header Authorization (Bearer)
-- Base de donnees par defaut : SQLite (`backend/db.sqlite3`)
+- Authentification : JWT via `Authorization: Bearer <token>`
+- Base de donnees : PostgreSQL
 
-## Structure du projet
+## Structure du depot
 
 ```text
 .
@@ -22,163 +22,92 @@ Application de gestion des demandes internes de l'UQO (materiel, logiciel, rembo
 
 ## Demarrage rapide
 
-### Backend
+### 1. Backend
 
-Depuis le dossier `backend/` :
+Depuis [backend](/home/davidson/inf1743-projet-debug-squad/backend) :
 
 ```bash
 python -m venv venv
 source venv/bin/activate
-pip install django djangorestframework django-cors-headers djangorestframework-simplejwt psycopg[binary]
+pip install django djangorestframework django-cors-headers djangorestframework-simplejwt psycopg[binary] python-dotenv
 python manage.py migrate
 python manage.py runserver
 ```
 
-API disponible sur `http://localhost:8000`.
+Le backend tourne ensuite sur `http://localhost:8000`.
 
-### Frontend
+Le projet lit sa configuration PostgreSQL depuis [backend/.env](/home/davidson/inf1743-projet-debug-squad/backend/.env). Un exemple minimal :
 
-Depuis le dossier `frontend/` :
+```env
+SECRET_KEY=remplace-par-une-cle-longue-et-secrete
+DEBUG=True
+
+DB_ENGINE=django.db.backends.postgresql
+DB_NAME=uqorequests
+DB_USER=uqorequests
+DB_PASSWORD=motdepassefort
+DB_HOST=localhost
+DB_PORT=5432
+```
+
+### 2. Frontend
+
+Depuis [frontend](/home/davidson/inf1743-projet-debug-squad/frontend) :
 
 ```bash
 npm install
 npm run dev
 ```
 
-Application disponible sur `http://localhost:5173`.
+Le frontend est accessible sur `http://localhost:5173`.
+
+## Fonctionnalites principales
+
+- inscription, connexion et deconnexion
+- consultation du profil utilisateur
+- creation et modification de demandes
+- changement de statut d'une demande
+- ajout et lecture de commentaires
+- suivi d'historique sur les actions metier
 
 ## Endpoints principaux
 
-### Auth
+### Authentification
+
 - `POST /api/auth/register/`
 - `POST /api/auth/login/`
 - `POST /api/auth/logout/`
 
-### Users
+### Utilisateurs
+
 - `GET /api/users/`
 - `GET /api/users/profile/`
 
-### Requests
+### Demandes
+
 - `GET /api/requests/`
 - `POST /api/requests/`
 - `GET /api/requests/{id}/`
 - `PUT /api/requests/{id}/edit/`
 - `PATCH /api/requests/{id}/status/`
 
-### Comments
+### Commentaires
+
 - `GET /api/requests/{request_id}/comments/`
 - `POST /api/requests/{request_id}/comments/`
 
 ## Tests
 
-- Backend :
-  - `cd backend`
-  - `./venv/bin/python manage.py test apps.tests`
-- Frontend :
-  - `cd frontend`
-  - `npm test -- --run`
-
-## Documentation locale
-
-- Vue backend detaillee : `backend/README.md`
-- Vue frontend detaillee : `frontend/README.md`
-- Guide tests frontend : `frontend/tests/README.md`
-
-## Migration vers PostgreSQL
-
-Voici une procedure de migration propre du backend Django vers PostgreSQL.
-
-### 1. Installer PostgreSQL
-
-- Installer PostgreSQL sur la machine ou utiliser un service gere.
-- Creer un utilisateur et une base dediee au projet.
-
-Exemple en local :
-
-```sql
-CREATE USER uqorequests WITH PASSWORD 'motdepassefort';
-CREATE DATABASE uqorequests OWNER uqorequests;
-GRANT ALL PRIVILEGES ON DATABASE uqorequests TO uqorequests;
-```
-
-### 2. Installer le pilote Python
-
-Depuis `backend/` :
+### Backend
 
 ```bash
-source venv/bin/activate
-pip install psycopg[binary]
+cd backend
+./venv/bin/python manage.py test apps.tests
 ```
 
-### 3. Configurer les variables d'environnement
-
-Ajouter les donnees PostgreSQL dans l'environnement du projet :
+### Frontend
 
 ```bash
-export DB_ENGINE=django.db.backends.postgresql
-export DB_NAME=uqorequests
-export DB_USER=uqorequests
-export DB_PASSWORD=motdepassefort
-export DB_HOST=localhost
-export DB_PORT=5432
+cd frontend
+npm test -- --run
 ```
-
-### 4. Adapter `backend/config/settings.py`
-
-Remplacer la configuration SQLite par une configuration PostgreSQL pilotée par les variables d'environnement.
-
-Exemple :
-
-```python
-import os
-
-DATABASES = {
-  'default': {
-    'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.sqlite3'),
-    'NAME': os.getenv('DB_NAME', BASE_DIR / 'db.sqlite3'),
-    'USER': os.getenv('DB_USER', ''),
-    'PASSWORD': os.getenv('DB_PASSWORD', ''),
-    'HOST': os.getenv('DB_HOST', ''),
-    'PORT': os.getenv('DB_PORT', ''),
-  }
-}
-```
-
-Si tu gardes SQLite en local et PostgreSQL en production, tu peux faire une condition sur `DB_ENGINE` pour ne renseigner `USER`, `PASSWORD`, `HOST` et `PORT` que quand PostgreSQL est actif.
-
-### 5. Generer ou reutiliser les migrations
-
-Les migrations Django restent valides. Si le schema a deja ete cree sur SQLite, conserve les fichiers de migration existants et applique-les sur PostgreSQL.
-
-### 6. Migrer les donnees existantes
-
-Si tu as deja des donnees dans SQLite, exporte-les avant de basculer :
-
-```bash
-python manage.py dumpdata --natural-foreign --natural-primary > backup.json
-```
-
-Puis charge-les dans PostgreSQL :
-
-```bash
-python manage.py migrate
-python manage.py loaddata backup.json
-```
-
-### 7. Valider la connexion
-
-- Lancer `python manage.py check`
-- Lancer `python manage.py migrate`
-- Lancer `./venv/bin/python manage.py test apps.tests`
-
-### 8. Nettoyer les references a SQLite si besoin
-
-- Retirer `db.sqlite3` des documents d'installation si PostgreSQL devient la base standard.
-- Mettre a jour les exemples de configuration et les variables d'environnement.
-- Verifier que le `.gitignore` ignore toujours les fichiers de base locale si SQLite reste disponible en developpement.
-
-### 9. Controle final
-
-- Tester le login, la creation de demande et les commentaires.
-- Verifier que le frontend pointe toujours vers `http://localhost:8000` ou `VITE_API_BASE_URL`.
-- Confirmer que les tests backend passent apres la migration.
