@@ -1,50 +1,101 @@
-# Backend (Django + DRF)
+# Backend
 
-Ce dossier contient l'API backend du projet UQO-Requests.
+Ce dossier contient l'API Django du projet UQO-Requests. Elle expose les endpoints utilises par le frontend pour l'authentification, les utilisateurs, les demandes, les commentaires et l'historique.
 
-## Vue d'ensemble
+## Ce qu'on trouve ici
 
-- Framework : Django + Django REST Framework
-- Base de donnees locale : SQLite (`db.sqlite3`)
-- Authentification : JWT via header `Authorization: Bearer <token>`
-- Applications metier :
-  - `apps.authentication`
-  - `apps.users`
-  - `apps.requests`
-  - `apps.comments`
-  - `apps.history`
+- `config/` : configuration Django
+- `apps/users/` : modele utilisateur et endpoints associes
+- `apps/authentication/` : inscription, connexion, deconnexion
+- `apps/requests/` : logique autour des demandes
+- `apps/comments/` : commentaires lies aux demandes
+- `apps/history/` : historique des actions
+- `apps/tests/` : tests backend regroupes
 
-## Installation et demarrage
+## Stack backend
 
-Depuis `backend/` :
+- Django
+- Django REST Framework
+- SimpleJWT
+- PostgreSQL
+
+## Prerequis
+
+- Python 3
+- PostgreSQL demarre localement
+- un fichier [backend/.env] configure
+
+## Installation
+
+Depuis [backend] :
 
 ```bash
 python -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+pip install django djangorestframework django-cors-headers djangorestframework-simplejwt psycopg[binary] python-dotenv
+```
+
+## Configuration
+
+Le backend charge automatiquement `backend/.env`.
+
+Exemple :
+
+```env
+SECRET_KEY=remplace-par-une-cle-longue-et-secrete
+DEBUG=True
+
+DB_ENGINE=django.db.backends.postgresql
+DB_NAME=uqorequests
+DB_USER=uqorequests
+DB_PASSWORD= motdepassefort 
+DB_HOST=localhost
+DB_PORT=5432
+```
+
+Pour les tests Django, l'utilisateur PostgreSQL doit pouvoir creer une base de test :
+
+```sql
+ALTER USER uqorequests CREATEDB;
+```
+
+## Lancer le backend
+
+```bash
 python manage.py migrate
 python manage.py runserver
 ```
 
-Serveur API : `http://localhost:8000`
+API locale : `http://localhost:8000`
 
-## Routes exposees
+## Verification rapide
 
-Configuration principale : `config/urls.py`.
+Ces commandes sont pratiques apres une nouvelle installation ou un changement de configuration :
+
+```bash
+python manage.py check
+python manage.py showmigrations
+```
+
+## Routes principales
 
 ### Administration
+
 - `GET /admin/`
 
 ### Authentification
+
 - `POST /api/auth/register/`
 - `POST /api/auth/login/`
 - `POST /api/auth/logout/`
 
 ### Utilisateurs
+
 - `GET /api/users/`
 - `GET /api/users/profile/`
 
 ### Demandes
+
 - `GET /api/requests/`
 - `POST /api/requests/`
 - `GET /api/requests/{id}/`
@@ -52,20 +103,26 @@ Configuration principale : `config/urls.py`.
 - `PATCH /api/requests/{id}/status/`
 
 ### Commentaires
+
 - `GET /api/requests/{request_id}/comments/`
 - `POST /api/requests/{request_id}/comments/`
 
-## Notes d'authentification
+## Authentification cote API
 
-- Le backend valide les JWT transmis dans `Authorization: Bearer <token>`.
-- Le frontend gere les tokens et l'etat utilisateur cote client.
+L'API attend un JWT dans le header :
+
+```text
+Authorization: Bearer <token>
+```
+
+Le frontend gere le stockage local des tokens et les envoie sur les routes protegees.
 
 ## Tests backend
 
-Depuis `backend/` :
+Depuis [backend] :
 
 ```bash
 ./venv/bin/python manage.py test apps.tests
 ```
 
-La suite est centralisee dans `apps/tests/`.
+La suite de tests est centralisee dans `apps/tests/`.
