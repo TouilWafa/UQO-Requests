@@ -24,7 +24,7 @@ UQO-Requests est une application de gestion de demandes internes avec une interf
 
 ### 1. Backend
 
-Depuis [backend](/home/davidson/inf1743-projet-debug-squad/backend) :
+Depuis [backend] :
 
 ```bash
 python -m venv venv
@@ -36,7 +36,7 @@ python manage.py runserver
 
 Le backend tourne ensuite sur `http://localhost:8000`.
 
-Le projet lit sa configuration PostgreSQL depuis [backend/.env](/home/davidson/inf1743-projet-debug-squad/backend/.env). Un exemple minimal :
+Le projet lit sa configuration PostgreSQL depuis [backend/.env]. Un exemple minimal :
 
 ```env
 SECRET_KEY=remplace-par-une-cle-longue-et-secrete
@@ -52,7 +52,7 @@ DB_PORT=5432
 
 ### 2. Frontend
 
-Depuis [frontend](/home/davidson/inf1743-projet-debug-squad/frontend) :
+Depuis [frontend] :
 
 ```bash
 npm install
