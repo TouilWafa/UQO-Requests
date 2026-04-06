@@ -9,15 +9,14 @@ function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [emailValidationError, setEmailValidationError] = useState("");
-  const [passwordValidationError, setPasswordValidationError] = useState("");
+  const [email,                  setEmail]                  = useState("");
+  const [password,               setPassword]               = useState("");
+  const [error,                  setError]                  = useState("");
+  const [emailValidationError,   setEmailValidationError]   = useState("");
+  const [passwordValidationError,setPasswordValidationError] = useState("");
 
   const validate = () => {
     let valid = true;
-
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!email) {
@@ -40,14 +39,14 @@ function Login() {
     return valid;
   };
 
-  const handleSubmit = async (e) => { 
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
-    
-    setError(""); // Clear previous error
-    
-    const result = await apiPost('/api/auth/login/', {
-      email: email.trim().toLowerCase(),
+
+    setError("");
+
+    const result = await apiPost("/api/auth/login/", {
+      email:    email.trim().toLowerCase(),
       password,
     });
 
@@ -56,19 +55,18 @@ function Login() {
       return;
     }
 
-    // Mise à jour du State + localStorage (hybride)
-    // Les tokens sont stockés en localStorage (accessibles en JS)
     if (result.data?.user && result.data?.access) {
       login(result.data.user, result.data.access, result.data.refresh);
-      
       setEmailValidationError("");
       setPasswordValidationError("");
-      navigate("/dashboard");
+
+      const role      = String(result.data.user.role || "").toUpperCase();
+      const isManager = ["GESTIONNAIRE", "ADMIN"].includes(role);
+      navigate(isManager ? "/gestion/demandes" : "/dashboard");
     } else {
-      setError("Erreur: données utilisateur ou tokens manquantes");
+      setError("Erreur : données utilisateur ou tokens manquantes.");
     }
   };
-
 
   return (
     <div className="container">
@@ -84,7 +82,9 @@ function Login() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          {emailValidationError && <p className="error">{emailValidationError}</p>}
+          {emailValidationError && (
+            <p className="error">{emailValidationError}</p>
+          )}
         </div>
 
         <div className="input-group">
@@ -108,7 +108,7 @@ function Login() {
         </div>
 
         <div className="links">
-          <Link to="/inscription">Pas encore de compte ? S’inscrire</Link>
+          <Link to="/inscription">Pas encore de compte ? S'inscrire</Link>
         </div>
       </form>
     </div>

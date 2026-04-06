@@ -3,31 +3,34 @@ from django.conf import settings
 
 
 class Request(models.Model):
+
     class RequestStatus(models.TextChoices):
-        BROUILLON = "BROUILLON", "Brouillon"
-        SOUMISE = "SOUMISE", "Soumise"
-        EN_COURS = "EN_COURS", "En cours"
+        SOUMISE   = "SOUMISE",   "Soumise"
+        EN_COURS  = "EN_COURS",  "En cours"
         APPROUVEE = "APPROUVEE", "Approuvée"
-        REJETEE = "REJETEE", "Rejetée"
-        ANNULEE = "ANNULEE", "Annulée"
+        REJETEE   = "REJETEE",   "Rejetée"
 
     class RequestType(models.TextChoices):
-        MATERIEL = "MATERIEL", "Matériel"
+        MATERIEL      = "MATERIEL",      "Matériel"
         REMBOURSEMENT = "REMBOURSEMENT", "Remboursement"
-        LOGICIEL = "LOGICIEL", "Logiciel"
-        AUTRE = "AUTRE", "Autre"
+        LOGICIEL      = "LOGICIEL",      "Logiciel"
+        AUTRE         = "AUTRE",         "Autre"
 
-    title = models.CharField(max_length=255)
+    title       = models.CharField(max_length=255)
     description = models.TextField()
-    type = models.CharField(max_length=30, choices=RequestType.choices)
-    status = models.CharField(max_length=20, choices=RequestStatus.choices, default=RequestStatus.SOUMISE)
+    type        = models.CharField(max_length=30, choices=RequestType.choices)
+    status      = models.CharField(
+        max_length=20,
+        choices=RequestStatus.choices,
+        default=RequestStatus.SOUMISE,
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT, #on delete Restrict
+        on_delete=models.PROTECT,
         related_name="requests",
     )
 

@@ -1,23 +1,19 @@
-/**
- * Composant pour afficher les alertes d'erreur
- */
-import React from 'react';
-import './ErrorAlert.css';
+import "./ErrorAlert.css";
 
-export function ErrorAlert({ message, type = 'error', onDismiss }) {
+export function ErrorAlert({ message, onDismiss }) {
   if (!message) return null;
 
   return (
-    <div className={`error-alert error-alert--${type}`}>
-      <div className="error-alert__content">
-        <span className="error-alert__icon">⚠️</span>
-        <span className="error-alert__message">{message}</span>
+    <div className="alert alert-error" role="alert">
+      <div className="alert-content">
+        <span className="alert-icon">⚠</span>
+        <span className="alert-message">{message}</span>
       </div>
       {onDismiss && (
-        <button 
-          className="error-alert__close"
+        <button
+          className="alert-close"
           onClick={onDismiss}
-          aria-label="Fermer l'alerte"
+          aria-label="Fermer"
         >
           ✕
         </button>
@@ -30,16 +26,38 @@ export function SuccessAlert({ message, onDismiss }) {
   if (!message) return null;
 
   return (
-    <div className="error-alert error-alert--success">
-      <div className="error-alert__content">
-        <span className="error-alert__icon">✓</span>
-        <span className="error-alert__message">{message}</span>
+    <div className="alert alert-success" role="status">
+      <div className="alert-content">
+        <span className="alert-icon">✓</span>
+        <span className="alert-message">{message}</span>
       </div>
       {onDismiss && (
-        <button 
-          className="error-alert__close"
+        <button
+          className="alert-close"
           onClick={onDismiss}
-          aria-label="Fermer l'alerte"
+          aria-label="Fermer"
+        >
+          ✕
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function InfoAlert({ message, onDismiss }) {
+  if (!message) return null;
+
+  return (
+    <div className="alert alert-info" role="status">
+      <div className="alert-content">
+        <span className="alert-icon">ℹ</span>
+        <span className="alert-message">{message}</span>
+      </div>
+      {onDismiss && (
+        <button
+          className="alert-close"
+          onClick={onDismiss}
+          aria-label="Fermer"
         >
           ✕
         </button>
