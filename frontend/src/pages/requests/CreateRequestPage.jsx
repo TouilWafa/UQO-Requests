@@ -26,7 +26,7 @@ export default function CreateRequestPage() {
 
         <div className="footer-actions">
           <Link className="btn secondary" to="/dashboard">
-            Retour a la liste
+            Retour au tableau de bord
           </Link>
         </div>
       </div>
