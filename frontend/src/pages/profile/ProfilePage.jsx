@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { apiGet, apiPatch } from "../../api/apiClient.js";
 import { ErrorAlert, SuccessAlert } from "../../components/common/ErrorAlert.jsx";
 import "../requests/RequestDetailPage.css";
 
 export default function ProfilePage() {
+  const navigate = useNavigate();
+
   const [form, setForm] = useState({ first_name: "", last_name: "" });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -62,7 +65,9 @@ export default function ProfilePage() {
           <div>
             <p className="request-id">Mon compte</p>
             <h1 className="request-title">Profil utilisateur</h1>
-            <p className="request-subtitle">Consultez et mettez a jour vos informations personnelles.</p>
+            <p className="request-subtitle">
+              Consultez et mettez a jour vos informations personnelles.
+            </p>
           </div>
         </header>
 
@@ -113,19 +118,41 @@ export default function ProfilePage() {
                 className="input status-comment"
                 placeholder="Prenom"
                 value={form.first_name}
-                onChange={(event) => setForm((prev) => ({ ...prev, first_name: event.target.value }))}
+                onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    first_name: event.target.value,
+                  }))
+                }
               />
+
               <input
                 className="input status-comment"
                 placeholder="Nom"
                 value={form.last_name}
-                onChange={(event) => setForm((prev) => ({ ...prev, last_name: event.target.value }))}
+                onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    last_name: event.target.value,
+                  }))
+                }
               />
+
               <button className="btn primary status-apply" disabled={saving}>
                 {saving ? "Enregistrement..." : "Enregistrer"}
               </button>
             </form>
           </section>
+        </div>
+
+        {/* Bouton retour tableau de bord */}
+        <div style={{ marginTop: "30px", textAlign: "center" }}>
+          <button
+            className="btn primary"
+            onClick={() => navigate("/dashboard")}
+          >
+            Retour au tableau de bord
+          </button>
         </div>
       </div>
     </div>
