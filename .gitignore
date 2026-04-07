@@ -72,3 +72,7 @@ yarn-error.log*
 *.tar.gz
 .temp/
 .tmp/
+
+
+backend/db.sqlite3
+backend/backup.json
