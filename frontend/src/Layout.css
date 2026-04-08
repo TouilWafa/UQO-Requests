@@ -4,102 +4,24 @@
   flex-direction: column;
 }
 
-.app-user {
-  font-size: 1.2rem;     
-  font-weight: 700;     
-  letter-spacing: 0.3px; 
-}
-
 .app-header {
   position: sticky;
   top: 0;
   z-index: 1000;
-
   display: flex;
   align-items: center;
-  justify-content: space-between; 
-
-  padding: 12px 18px;
+  justify-content: space-between;
+  padding: 12px 24px;
   color: #fff;
-}
-
-
-.app-footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1000;
-
-  color: #fff;
-  padding: 12px 18px;
-
-  display: flex;
-  justify-content: center;  
-  align-items: center;
-  gap: 10px;              
 }
 
 .app-header,
 .app-footer {
-  background: linear-gradient(
-    120deg,
-    #0b2a55,
-    #144a8a,
-    #0b2a55
-  );
-}
-
-.app-content {
-  padding-bottom: 56px; 
-}
-
-
-.app-content {
-  flex: 1;
-}
-
-.app-logout {
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.6);
-  color: #fff;
-  padding: 8px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-
-  transition: 
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.app-nav-link {
-  color: #fff;
-  text-decoration: none;
-  border: 1px solid rgba(255,255,255,0.45);
-  padding: 8px 14px;
-  border-radius: 8px;
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.app-nav-link:hover {
-  background-color: rgba(255,255,255,0.12);
-  transform: translateY(-1px);
-}
-
-.app-logout:hover {
-  transform: translateY(-2px); 
-  background-color: rgba(255,255,255,0.12);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.25);
-}
-
-.app-footer a {
-  color: #fff;
-  text-decoration: underline;
+  background: linear-gradient(120deg, #0b2a55, #144a8a, #0b2a55);
 }
 
 .app-brand {
-  font-size: 1.5rem;              
+  font-size: 1.4rem;
   font-weight: 900;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -109,7 +31,78 @@
 .app-header-right {
   display: flex;
   align-items: center;
-  gap: 14px; 
+  gap: 16px;
 }
 
+.app-user {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  opacity: 0.92;
+}
 
+.app-logout {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.app-logout:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+/* Avatar circle */
+.app-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+  flex-shrink: 0;
+  letter-spacing: 0.5px;
+}
+
+.app-avatar:hover {
+  background-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.85);
+  transform: scale(1.07);
+}
+
+.app-content {
+  flex: 1;
+  padding-bottom: 56px;
+}
+
+.app-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  color: #fff;
+  padding: 12px 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-footer a {
+  color: #fff;
+  text-decoration: underline;
+}

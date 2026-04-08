@@ -1,34 +1,36 @@
 import { Link, useNavigate } from "react-router-dom";
-
 import CreateRequest from "../../components/CreateRequest";
+import "./CreateRequestPage.css";
 
 export default function CreateRequestPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="page-wrapper">
-      <div className="request-detail-container">
-        <header className="request-header">
+    <div className="cr-page">
+      <div className="cr-container">
+
+        <header className="cr-header">
           <div>
-            <p className="request-id">Nouvelle demande</p>
-            <h1 className="request-title">Creer une demande</h1>
-            <p className="request-subtitle">Soumettez une demande avec les informations essentielles.</p>
+            <p className="cr-breadcrumb">Nouvelle demande</p>
+            <h1 className="cr-title">Créer une demande</h1>
+            <p className="cr-subtitle">
+              Soumettez une demande avec les informations essentielles.
+            </p>
           </div>
         </header>
 
-        <section className="card">
+        <div className="cr-card">
           <CreateRequest
-            onCreated={(created) => {
-              navigate(`/demandes/${created.id}`);
-            }}
+            onCreated={(created) => navigate(`/demandes/${created.id}`)}
           />
-        </section>
+        </div>
 
-        <div className="footer-actions">
+        <div className="cr-footer">
           <Link className="btn secondary" to="/dashboard">
             Retour au tableau de bord
           </Link>
         </div>
+
       </div>
     </div>
   );
