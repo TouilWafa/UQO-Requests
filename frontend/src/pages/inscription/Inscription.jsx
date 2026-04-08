@@ -1,237 +1,266 @@
-import React, { useState, useEffect } from 'react';
-import './Inscription.css';
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
 import { apiPost } from "../../api/apiClient.js";
 import { ErrorAlert, SuccessAlert } from "../../components/common/ErrorAlert.jsx";
+import "./Inscription.css";
 
-function Inscription() {
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+const normalize = (v) => v.trim().replace(/\s+/g, " ");
+
+const NAME_REGEX = /^[\p{L}\s\-']+$/u;
+
+function validateField(name, value, allValues) {
+  switch (name) {
+    case "prenom":
+    case "nom": {
+      const v = value.trim();
+      const label = name === "prenom" ? "prénom" : "nom";
+      if (!v) return `Le ${label} est requis.`;
+      if (v.length < 2)  return `Le ${label} doit contenir au moins 2 caractères.`;
+      if (v.length > 50) return `Le ${label} ne peut pas dépasser 50 caractères.`;
+      if (!NAME_REGEX.test(v)) return `Le ${label} ne peut contenir que des lettres.`;
+      return "";
+    }
+    case "email":
+      if (!value.trim()) return "L'adresse courriel est requise.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "L'adresse courriel est invalide.";
+      return "";
+    case "password":
+      if (!value) return "Le mot de passe est requis.";
+      if (value.length < 8) return "Le mot de passe doit contenir au moins 8 caractères.";
+      if (!/[A-Z]/.test(value)) return "Le mot de passe doit contenir au moins une majuscule.";
+      if (!/[0-9]/.test(value)) return "Le mot de passe doit contenir au moins un chiffre.";
+      if (!/[^A-Za-z0-9]/.test(value)) return "Le mot de passe doit contenir au moins un caractère spécial.";
+      return "";
+    case "confirmPassword":
+      if (!value) return "Veuillez confirmer votre mot de passe.";
+      if (value !== allValues.password) return "Les mots de passe ne correspondent pas.";
+      return "";
+    default:
+      return "";
+  }
+}
+
+function validateAll(values) {
+  return Object.fromEntries(
+    Object.keys(values).map((k) => [k, validateField(k, values[k], values)])
+  );
+}
+
+// ── Password strength checklist ──────────────────────────────────────────────
+
+const PASSWORD_RULES = [
+  { key: "length",  label: "Minimum 8 caractères",         test: (v) => v.length >= 8 },
+  { key: "upper",   label: "Au moins une majuscule",        test: (v) => /[A-Z]/.test(v) },
+  { key: "digit",   label: "Au moins un chiffre",           test: (v) => /[0-9]/.test(v) },
+  { key: "special", label: "Au moins un caractère spécial", test: (v) => /[^A-Za-z0-9]/.test(v) },
+];
+
+function PasswordChecklist({ value }) {
+  if (!value) return null;
+  return (
+    <ul className="insc-password-rules">
+      {PASSWORD_RULES.map((rule) => {
+        const ok = rule.test(value);
+        return (
+          <li key={rule.key} className={ok ? "rule-ok" : "rule-fail"}>
+            <span className="rule-icon">{ok ? "✓" : "✗"}</span>
+            {rule.label}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// ── Component ────────────────────────────────────────────────────────────────
+
+const INITIAL = { prenom: "", nom: "", email: "", password: "", confirmPassword: "" };
+
+export default function Inscription() {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    nom: '',
-    prenom: '',
-    email: '',
-    password: '',
-    confirmPassword: ''
-  });
+  const [form,        setForm]        = useState(INITIAL);
+  const [touched,     setTouched]     = useState({});
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
+  const [success,     setSuccess]     = useState("");
+  const [loading,     setLoading]     = useState(false);
 
-  const [errors, setErrors] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [submitError, setSubmitError] = useState(null);
-  const [submitSuccess, setSubmitSuccess] = useState(null);
+  const visibleError = (name) => (touched[name] ? fieldErrors[name] || "" : "");
 
-  useEffect(() => {
-    const newErrors = [];
-
-    if (formData.nom && formData.nom.length < 2) newErrors.push('Nom: minimum 2 caractères');
-    if (formData.prenom && formData.prenom.length < 2) newErrors.push('Prénom: minimum 2 caractères');
-
-    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.push('Email invalide');
-    }
-
-    if (formData.password && formData.password.length < 8) {
-      newErrors.push('Mot de passe: minimum 8 caractères');
-    }
-
-    if (formData.confirmPassword && formData.confirmPassword !== formData.password) {
-      newErrors.push('Confirmation ne correspond pas');
-    }
-
-    setErrors(newErrors);
-    setSubmitError(null);
-  }, [formData]);
-
-  function handleChange(e) {
+  const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-    setSubmitError(null);
-    setSubmitSuccess(null);
-  }
-
-  function formatBackendErrors(data) {
-    // Backend renvoie: { "errors": { field: [msg] } }
-    if (data?.errors) {
-      const flat = [];
-      for (const [field, msgs] of Object.entries(data.errors)) {
-        if (Array.isArray(msgs)) {
-          msgs.forEach(m => flat.push(`${field}: ${m}`));
-        } else if (typeof msgs === "string") {
-          flat.push(`${field}: ${msgs}`);
-        } else {
-          // cas rare (dict)
-          flat.push(`${field}: erreur`);
-        }
-      }
-      return flat.join(" | ");
+    const updated = { ...form, [name]: value };
+    setForm(updated);
+    setSubmitError("");
+    if (touched[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: validateField(name, value, updated) }));
     }
-    // fallback
-    if (data?.detail) return data.detail;
-    if (data?.message) return data.message;
-    return "Inscription impossible. Vérifiez vos informations.";
-  }
+  };
 
-  async function handleSubmit(e) {
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    setFieldErrors((prev) => ({ ...prev, [name]: validateField(name, value, form) }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const allTouched = Object.fromEntries(Object.keys(INITIAL).map((k) => [k, true]));
+    setTouched(allTouched);
+
+    const errs = validateAll(form);
+    setFieldErrors(errs);
+
+    if (Object.values(errs).some(Boolean)) return;
+
     setLoading(true);
-    setSubmitError(null);
-    setSubmitSuccess(null);
+    setSubmitError("");
 
-    try {
-      if (errors.length > 0) {
-        throw new Error("Corrigez les erreurs avant envoi");
-      }
+    const result = await apiPost("/api/auth/register/", {
+      first_name:       normalize(form.prenom),
+      last_name:        normalize(form.nom),
+      email:            form.email.trim().toLowerCase(),
+      password:         form.password,
+      password_confirm: form.confirmPassword,
+    });
 
-      const full_name = `${formData.prenom} ${formData.nom}`.trim();
+    setLoading(false);
 
-      const result = await apiPost('/api/auth/register/', {
-        full_name,
-        email: formData.email,
-        password: formData.password,
-        password_confirm: formData.confirmPassword,
-      });
-
-      if (result.error) {
-        setSubmitError(result.error);
-        return;
-      }
-
-      // Succès
-      setSubmitSuccess(result.data?.message || "Inscription réussie.");
-      // redirection login après un petit délai pour laisser voir le message
-      setTimeout(() => navigate("/login"), 900);
-
-    } catch (error) {
-      setSubmitError(error?.message || "Erreur réseau. Réessayez.");
-    } finally {
-      setLoading(false);
+    if (result.error) {
+      setSubmitError(result.error);
+      return;
     }
-  }
+
+    setSuccess("Inscription réussie ! Redirection…");
+    setTimeout(() => navigate("/login"), 1200);
+  };
 
   return (
-    <div className="page-wrapper">
-      <div className="inscription-container">
-        <h1 className="form-title">Inscription</h1>
-        <p className="form-subtitle">Validation + envoi serveur</p>
+    <div className="insc-page">
+      <div className="insc-card">
 
-        {/* Erreurs validation temps réel */}
-        {errors.length > 0 && (
-          <div className="error-message">
-            <strong>Erreurs :</strong>
-            <ul style={{ margin: '8px 0 0 0', paddingLeft: '20px' }}>
-              {errors.map((error, index) => (
-                <li key={index} style={{ fontSize: '13px', lineHeight: '1.4' }}>
-                  {error}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {/* ── Home link ── */}
+        <Link to="/" className="insc-home">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          Accueil
+        </Link>
 
-        {/* Erreur submit serveur */}
-        <ErrorAlert message={submitError} onDismiss={() => setSubmitError(null)} />
+        <div className="insc-header">
+          <h1 className="insc-title">Créer un compte</h1>
+          <p className="insc-subtitle">Rejoignez UQO-Requests en quelques secondes.</p>
+        </div>
 
-        {/* Succès */}
-        <SuccessAlert message={submitSuccess ? `${submitSuccess} Redirection...` : null} />
+        <ErrorAlert   message={submitError} onDismiss={() => setSubmitError("")} />
+        <SuccessAlert message={success}     onDismiss={() => setSuccess("")} />
 
-        {loading && <div className="success-message">Enregistrement...</div>}
+        <form onSubmit={handleSubmit} noValidate>
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <div className="input-wrapper">
-              <span className="input-icon"></span>
+          <div className="insc-row">
+            <div className="insc-field">
+              <label className="insc-label" htmlFor="prenom">
+                Prénom <span className="insc-required">*</span>
+              </label>
               <input
-                className="input-field"
-                type="text"
-                name="nom"
-                placeholder="Nom (2+ chars)"
-                value={formData.nom}
+                id="prenom" name="prenom" type="text"
+                className={`insc-input${visibleError("prenom") ? " insc-input-error" : ""}`}
+                placeholder="Votre prénom"
+                value={form.prenom}
                 onChange={handleChange}
-                autoComplete="family-name"
-              />
-            </div>
-          </div>
-
-          <div className="form-group">
-            <div className="input-wrapper">
-              <span className="input-icon"></span>
-              <input
-                className="input-field"
-                type="text"
-                name="prenom"
-                placeholder="Prénom (2+ chars)"
-                value={formData.prenom}
-                onChange={handleChange}
+                onBlur={handleBlur}
                 autoComplete="given-name"
+                maxLength={50}
               />
+              {visibleError("prenom") && <p className="insc-field-error">{visibleError("prenom")}</p>}
             </div>
-          </div>
 
-          <div className="form-group">
-            <div className="input-wrapper">
-              <span className="input-icon"></span>
+            <div className="insc-field">
+              <label className="insc-label" htmlFor="nom">
+                Nom <span className="insc-required">*</span>
+              </label>
               <input
-                className="input-field"
-                type="email"
-                name="email"
-                placeholder="email@exemple.com"
-                value={formData.email}
+                id="nom" name="nom" type="text"
+                className={`insc-input${visibleError("nom") ? " insc-input-error" : ""}`}
+                placeholder="Votre nom"
+                value={form.nom}
                 onChange={handleChange}
-                autoComplete="email"
+                onBlur={handleBlur}
+                autoComplete="family-name"
+                maxLength={50}
               />
+              {visibleError("nom") && <p className="insc-field-error">{visibleError("nom")}</p>}
             </div>
           </div>
 
-          <div className="form-group">
-            <div className="input-wrapper">
-              <span className="input-icon"></span>
-              <input
-                className="input-field"
-                type="password"
-                name="password"
-                placeholder="Mot de passe sécurisé"
-                value={formData.password}
-                onChange={handleChange}
-                autoComplete="new-password"
-              />
-            </div>
+          <div className="insc-field">
+            <label className="insc-label" htmlFor="email">
+              Adresse courriel <span className="insc-required">*</span>
+            </label>
+            <input
+              id="email" name="email" type="email"
+              className={`insc-input${visibleError("email") ? " insc-input-error" : ""}`}
+              placeholder="exemple@uqo.ca"
+              value={form.email}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              autoComplete="email"
+              maxLength={254}
+            />
+            {visibleError("email") && <p className="insc-field-error">{visibleError("email")}</p>}
           </div>
 
-          <div className="form-group">
-            <div className="input-wrapper">
-              <span className="input-icon"></span>
-              <input
-                className="input-field"
-                type="password"
-                name="confirmPassword"
-                placeholder="Confirmer mot de passe"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                autoComplete="new-password"
-              />
-            </div>
+          <div className="insc-field">
+            <label className="insc-label" htmlFor="password">
+              Mot de passe <span className="insc-required">*</span>
+            </label>
+            <input
+              id="password" name="password" type="password"
+              className={`insc-input${visibleError("password") ? " insc-input-error" : ""}`}
+              placeholder="Min. 8 car., majuscule, chiffre, symbole"
+              value={form.password}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              autoComplete="new-password"
+              maxLength={128}
+            />
+            {visibleError("password") && <p className="insc-field-error">{visibleError("password")}</p>}
+            <PasswordChecklist value={form.password} />
           </div>
 
-          <button
-            type="submit"
-            className="btn-primary"
-            disabled={loading || errors.length > 0}
-          >
-            S'inscrire
+          <div className="insc-field">
+            <label className="insc-label" htmlFor="confirmPassword">
+              Confirmer le mot de passe <span className="insc-required">*</span>
+            </label>
+            <input
+              id="confirmPassword" name="confirmPassword" type="password"
+              className={`insc-input${visibleError("confirmPassword") ? " insc-input-error" : ""}`}
+              placeholder="Répétez votre mot de passe"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              autoComplete="new-password"
+              maxLength={128}
+            />
+            {visibleError("confirmPassword") && <p className="insc-field-error">{visibleError("confirmPassword")}</p>}
+          </div>
+
+          <button type="submit" className="insc-btn-primary" disabled={loading}>
+            {loading ? "Inscription en cours…" : "S'inscrire"}
           </button>
 
-          <div className="login-link">
-            <Link to="/login">
-              <button type="button" className="login-link-btn" disabled={loading}>
-                Déjà un compte ?
-              </button>
-            </Link>
-          </div>
         </form>
+
+        <p className="insc-login-link">
+          Déjà un compte ? <Link to="/login">Se connecter</Link>
+        </p>
+
       </div>
     </div>
   );
 }
-
-export default Inscription;

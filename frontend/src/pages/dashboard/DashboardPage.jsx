@@ -52,8 +52,8 @@ export default function DashboardPage() {
     return () => { alive = false; };
   }, []);
 
-  const normalize      = (v) => (v || "").toString().trim().toLowerCase();
-  const matchesQuery   = (r) => {
+  const normalize    = (v) => (v || "").toString().trim().toLowerCase();
+  const matchesQuery = (r) => {
     const needle = normalize(q);
     if (!needle) return true;
     return (
@@ -89,17 +89,26 @@ export default function DashboardPage() {
         <div className="u3-layout">
           <section className="u3-mainCol">
 
-            <div className="u3-innerCard">
-              <div className="u3-toolbar">
-                <span className="u3-statLabel" style={{ margin: 0 }}>
-                  Soumettre une nouvelle demande
-                </span>
-                <Link className="u3-btn-primary" to="/demandes/nouvelle">
-                  + Nouvelle demande
-                </Link>
+            {/* ── CTA ── */}
+            <div className="u3-toolbar">
+              <div className="u3-toolbar-left">
+                <div className="u3-toolbar-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                </div>
+                <div className="u3-toolbar-text">
+                  <p className="u3-toolbar-title">Soumettre une demande</p>
+                  <p className="u3-toolbar-desc">Soumettez une demande administrative en quelques clics.</p>
+                </div>
               </div>
+              <Link className="u3-btn-primary" to="/demandes/nouvelle">
+                + Nouvelle demande
+              </Link>
             </div>
 
+            {/* ── KPIs ── */}
             <div className="u3-kpiRow">
               <div className="u3-kpiCard">
                 <div className="u3-statLabel">Soumises</div>
@@ -138,7 +147,7 @@ export default function DashboardPage() {
               <table className="u3-table">
                 <thead>
                   <tr>
-                    <th>#</th>
+                    <th>ID</th>
                     <th>Titre</th>
                     <th>Type</th>
                     <th>Statut</th>

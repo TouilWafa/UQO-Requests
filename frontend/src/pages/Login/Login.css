@@ -1,0 +1,161 @@
+/* PAGE */
+.loginx-page {
+  width: 100vw;
+  min-height: 100vh;
+  background: #f4f5fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* CARD */
+.loginx-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e5e7eb;
+  box-sizing: border-box;
+}
+
+/* HEADER */
+.loginx-header {
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.loginx-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 6px;
+}
+
+.loginx-subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* FIELD */
+.loginx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.loginx-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.loginx-required {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+/* INPUT */
+.loginx-input {
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #f9fafb;
+  color: #111827;
+  box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+
+.loginx-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  background: #ffffff;
+}
+
+.loginx-input::placeholder { color: #9ca3af; }
+
+.loginx-input-error {
+  border-color: #ef4444;
+  background: #fff5f5;
+}
+
+.loginx-input-error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+/* FIELD ERROR */
+.loginx-field-error {
+  font-size: 12px;
+  color: #ef4444;
+  margin: 0;
+}
+
+/* SUBMIT BUTTON */
+.loginx-btn-primary {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  background: #0b2a55;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+}
+
+.loginx-btn-primary:hover   { background: #144a8a; }
+.loginx-btn-primary:active  { transform: scale(0.99); }
+.loginx-btn-primary:disabled {
+  background: #6b8ab5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* SIGNUP LINK */
+.loginx-signup-link {
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+  margin: 20px 0 0;
+}
+
+.loginx-signup-link a {
+  color: #2563eb;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.loginx-signup-link a:hover { text-decoration: underline; }
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+  .loginx-card { padding: 28px 20px; }
+}
+
+.loginx-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+  text-decoration: none;
+  margin-bottom: 20px;
+  transition: color 0.15s;
+}
+.loginx-home:hover { color: #0b2a55; }

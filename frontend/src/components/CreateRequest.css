@@ -77,7 +77,7 @@
 .create-textarea:focus,
 .create-select:focus {
   outline: none;
-  border-color: #2563eb;
+  border-color: #0b2a55;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
   background: #ffffff;
 }
@@ -128,7 +128,7 @@
 .create-btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .create-btn-primary {
-  background: #2563eb;
+  background: #0b2a55;
   color: #ffffff;
   border: none;
   border-radius: 10px;
@@ -140,7 +140,7 @@
   transition: background 0.15s, transform 0.05s;
 }
 
-.create-btn-primary:hover   { background: #1d4ed8; }
+.create-btn-primary:hover   { background: #144a8a; }
 .create-btn-primary:active  { transform: scale(0.98); }
 .create-btn-primary:disabled {
   background: #93c5fd;

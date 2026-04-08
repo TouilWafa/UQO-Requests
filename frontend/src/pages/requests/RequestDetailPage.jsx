@@ -8,6 +8,50 @@ import { ErrorAlert, SuccessAlert } from "../../components/common/ErrorAlert.jsx
 import Spinner from "../../components/common/Spinner.jsx";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 
+function getInitials(nom, email) {
+  const parts = (nom || email || "?").trim().split(/\s+/);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return (parts[0][0] || "?").toUpperCase();
+}
+
+function AuthorPopup({ nom, email, role, alignRight = false }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handle = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handle);
+    return () => document.removeEventListener("mousedown", handle);
+  }, [open]);
+
+  return (
+    <div className="author-chip-wrap" ref={wrapRef}>
+      <div className="author-chip">
+        <span className="author-chip-avatar">{getInitials(nom, email)}</span>
+        <span className="author-chip-name">{nom || email}</span>
+        <button className="author-chip-icon" onClick={() => setOpen((o) => !o)} title="Voir le profil">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="1.8"/>
+            <path d="M10 9v5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+            <circle cx="10" cy="6.5" r="1" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+      {open && (
+        <div className="author-popup" style={alignRight ? { left: "auto", right: 0 } : {}}>
+          <button className="author-popup-close" onClick={() => setOpen(false)}>×</button>
+          <p className="author-popup-name">{nom || email}</p>
+          <p className="author-popup-email">{email}</p>
+          <span className="author-popup-role">{role}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const normalizeText = (v = "") =>
   String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
@@ -76,7 +120,7 @@ export default function RequestDetailPage() {
       <ErrorAlert message={errMsg} onDismiss={() => setErrMsg("")} />
       <div className="card empty-state-card">
         <p>Impossible de trouver la demande #{id}.</p>
-        <Link className="btn secondary" to="/dashboard">Retour à la liste</Link>
+        <Link className="btn secondary" to="/dashboard">Retour au tableau de bord</Link>
       </div>
     </div></div>
   );
@@ -92,10 +136,6 @@ export default function RequestDetailPage() {
   const handleAddComment = async () => {
     const text = commentText.trim();
     if (!text) return;
-    if (text.length < 1) {
-      setErrMsg("Le commentaire doit contenir au moins 1 caractère.");
-      return;
-    }
     if (text.length > 1000) {
       setErrMsg("Le commentaire ne peut pas dépasser 1000 caractères.");
       return;
@@ -125,6 +165,7 @@ export default function RequestDetailPage() {
             <p className="request-subtitle">{request.type ? `Type : ${request.type}` : ""}</p>
           </div>
           <div className="request-header-right">
+            <Link className="btn secondary" to="/dashboard">← Retour au tableau de bord</Link>
             <div className={`status-pill status-${normalizeStatusClass(statusLabel)}`}>{statusLabel}</div>
             {canEdit && (
               <Link className="btn primary" to={`/demandes/${request.id}/modifier`}>Modifier</Link>
@@ -173,7 +214,12 @@ export default function RequestDetailPage() {
                   const isMine = (c.auteur || "") === (currentUser?.email || "");
                   return (
                     <li key={c.id || i} className={`chat-item ${isMine ? "chat-mine" : "chat-other"}`}>
-                      {!isMine && <span className="chat-author">{c.auteur || "Utilisateur"}</span>}
+                      <AuthorPopup
+                        nom={c.auteur_nom || c.auteur}
+                        email={c.auteur}
+                        role={c.auteur_role}
+                        alignRight={isMine}
+                      />
                       <div className={`chat-bubble ${isMine ? "bubble-mine" : "bubble-other"}`}>
                         {c.texte || c.text || ""}
                       </div>
@@ -192,9 +238,7 @@ export default function RequestDetailPage() {
                 onChange={(e) => setCommentText(e.target.value)}
                 maxLength={1000}
               />
-              <div className="comment-char-count">
-                {commentText.length}/1000
-              </div>
+              <div className="comment-char-count">{commentText.length}/1000</div>
               <button className="btn primary" disabled={commentSaving || !commentText.trim()} onClick={handleAddComment}>
                 {commentSaving ? "Envoi…" : "Envoyer"}
               </button>
@@ -230,7 +274,7 @@ export default function RequestDetailPage() {
         </div>
 
         <div className="footer-actions">
-          <Link className="btn secondary" to="/dashboard">Retour à la liste</Link>
+          <Link className="btn secondary" to="/dashboard">← Retour au tableau de bord</Link>
         </div>
 
       </div>

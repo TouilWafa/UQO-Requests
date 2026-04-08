@@ -5,7 +5,7 @@ import { useAuth } from "./contexts/AuthContext";
 import { useAuthErrorHandler } from "./hooks/useAuthErrorHandler.js";
 import DashboardPage from "./pages/dashboard/DashboardPage.jsx";
 import GestionDashboardPage from "./pages/dashboard/GestionDashboardPage.jsx";
-import Login from "./pages/Login.jsx";
+import Login from "./pages/Login/Login.jsx";
 import Home from "./pages/home/home.jsx";
 import Inscription from "./pages/inscription/Inscription.jsx";
 import ProfilePage from "./pages/profile/ProfilePage.jsx";
