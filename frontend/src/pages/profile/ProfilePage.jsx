@@ -222,7 +222,7 @@ export default function ProfilePage() {
         {/* ── Footer ── */}
         <div className="profile-footer">
           <Link className="btn secondary" to={backPath}>
-            Retour à la page précédente
+            Retour au tableau de bord
           </Link>
         </div>
 

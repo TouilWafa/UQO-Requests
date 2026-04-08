@@ -15,16 +15,16 @@ export default function Home() {
  
         <div className="stats-grid">
           <div className="card">
-            <div className="stat-number">12</div>
-            <div className="stat-label">Demandes actives</div>
+            <div className="stat-number">+550</div>
+            <div className="stat-label">demandes traitées</div>
           </div>
           <div className="card">
-            <div className="stat-number">89%</div>
+            <div className="stat-number">95%</div>
             <div className="stat-label">Taux d'approbation</div>
           </div>
           <div className="card">
             <div className="stat-number">3j</div>
-            <div className="stat-label">Délai moyen</div>
+            <div className="stat-label">Délai moyen de traitement </div>
           </div>
         </div>
  
