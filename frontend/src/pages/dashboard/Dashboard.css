@@ -52,14 +52,56 @@
   overflow: hidden;
 }
 
+/* ── CTA toolbar ── */
 .u3-toolbar {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 18px 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   flex-wrap: wrap;
+  background: #ffffff;
+  border-left: 4px solid #0b2a55;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(16, 24, 40, 0.06);
+}
+
+.u3-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.u3-toolbar-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #f0f4ff;
+  border: 1px solid #dbeafe;
+  color: #0b2a55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.u3-toolbar-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.u3-toolbar-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0b2a55;
+  margin: 0;
+}
+
+.u3-toolbar-desc {
+  font-size: 12px;
+  color: #6b7280;
+  margin: 0;
 }
 
 /* ── KPI row ── */
@@ -79,6 +121,12 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.u3-kpiCard:hover {
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.10);
+  transform: translateY(-2px);
 }
 
 .u3-statLabel {
@@ -101,6 +149,7 @@
 .u3-statValue.info    { color: #2563eb; }
 .u3-statValue.closed  { color: #64748b; }
 .u3-statValue.muted   { color: #64748b; }
+.u3-statValue.urgent  { color: #dc2626; }
 
 .u3-kpiCard .u3-statValue { font-size: 40px; }
 
@@ -147,12 +196,10 @@
 }
 
 .u3-filter-btn.active {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: #0b2a55;
+  border-color: #0b2a55;
   color: #ffffff;
 }
-
-
 
 .u3-search {
   height: 36px;
@@ -240,19 +287,15 @@
   flex-shrink: 0;
 }
 
-/* Soumise — amber */
 .u3-chip-soumise   { background: #fef9c3; color: #854d0e; border-color: #fde68a; }
 .u3-dot-soumise    { background: #ca8a04; }
 
-/* En cours — blue */
 .u3-chip-en-cours  { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
 .u3-dot-en-cours   { background: #2563eb; }
 
-/* Approuvée — green */
 .u3-chip-approuvee { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
 .u3-dot-approuvee  { background: #16a34a; }
 
-/* Rejetée — red */
 .u3-chip-rejetee   { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
 .u3-dot-rejetee    { background: #dc2626; }
 
@@ -274,21 +317,24 @@
 .u3-link:hover { background: rgba(31, 95, 191, 0.12); }
 
 .u3-btn-primary {
-  background: #2563eb;
+  background: #0b2a55;
   color: #ffffff;
-  padding: 8px 16px;
+  padding: 9px 18px;
   border-radius: 10px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   border: none;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, transform 0.05s;
   display: inline-flex;
   align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
-.u3-btn-primary:hover { background: #1d4ed8; }
+.u3-btn-primary:hover  { background: #144a8a; }
+.u3-btn-primary:active { transform: scale(0.98); }
 
 .u3-empty {
   padding: 40px;
@@ -333,7 +379,8 @@
 @media (max-width: 1200px) { .u3-kpiRow { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 900px)  { .u3-kpiRow { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 720px)  {
-  .u3-container  { padding: 20px 16px 10px; }
+  .u3-container   { padding: 20px 16px 10px; }
   .u3-pageContent { padding: 0 16px 80px; }
-  .u3-kpiRow     { grid-template-columns: 1fr; }
+  .u3-kpiRow      { grid-template-columns: 1fr; }
+  .u3-toolbar     { flex-direction: column; align-items: flex-start; }
 }

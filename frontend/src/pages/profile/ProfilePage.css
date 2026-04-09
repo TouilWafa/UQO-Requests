@@ -17,9 +17,7 @@
 }
 
 /* ── Page header ── */
-.profile-page-header {
-  margin-bottom: 20px;
-}
+.profile-page-header { margin-bottom: 20px; }
 
 .profile-breadcrumb {
   font-size: 12px;
@@ -30,50 +28,19 @@
   margin: 0;
 }
 
-/* ── Grid — equal height cards ── */
+/* ── Grid ── */
 .profile-grid {
   display: grid;
   grid-template-columns: 1fr 1.4fr;
   gap: 20px;
-  align-items: stretch;
+  align-items: start;
 }
 
-@media (max-width: 780px) {
-  .profile-grid { grid-template-columns: 1fr; }
-  .profile-page-header { flex-direction: column; align-items: flex-start; }
-}
-
-/* ── Footer ── */
-.profile-footer {
-  margin-top: 24px;
+.profile-right-col {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 20px;
 }
-
-/* ── Shared btn styles (mirrors RequestDetailPage) ── */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 18px;
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.05s;
-  white-space: nowrap;
-  font-family: inherit;
-}
-
-.btn.secondary {
-  background: #ffffff;
-  color: #374151;
-  border-color: #e5e7eb;
-}
-
-.btn.secondary:hover { background: #f9fafb; }
 
 /* ── Card ── */
 .profile-card {
@@ -83,6 +50,12 @@
   border: 1px solid #e5e7eb;
   box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
   box-sizing: border-box;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.profile-card:hover {
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.11);
+  transform: translateY(-2px);
 }
 
 /* ── Identity card ── */
@@ -99,7 +72,7 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  background: linear-gradient(135deg, #4b5563, #6b7280);
   color: #ffffff;
   font-size: 18px;
   font-weight: 700;
@@ -126,23 +99,9 @@
   border: 1px solid transparent;
 }
 
-.role-gestionnaire {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border-color: #bfdbfe;
-}
-
-.role-utilisateur {
-  background: #ecfdf5;
-  color: #047857;
-  border-color: #a7f3d0;
-}
-
-.role-admin {
-  background: #fef3c7;
-  color: #92400e;
-  border-color: #fde68a;
-}
+.role-gestionnaire { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.role-utilisateur  { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.role-admin        { background: #fef3c7; color: #92400e; border-color: #fde68a; }
 
 /* ── Meta list ── */
 .profile-meta { margin: 0; padding: 0; }
@@ -173,7 +132,7 @@
   word-break: break-all;
 }
 
-/* ── Edit form ── */
+/* ── Section title ── */
 .profile-section-title {
   font-size: 15px;
   font-weight: 600;
@@ -187,6 +146,14 @@
   margin: 0;
 }
 
+
+.profile-name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* ── Fields ── */
 .profile-field {
   display: flex;
   flex-direction: column;
@@ -200,6 +167,12 @@
   color: #374151;
 }
 
+.profile-required {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+/* ── Input ── */
 .profile-input {
   height: 42px;
   border-radius: 10px;
@@ -221,39 +194,159 @@
   background: #ffffff;
 }
 
-.profile-input.input-error {
+.profile-input.input-error { border-color: #ef4444; background: #fff5f5; }
+
+.profile-input.input-error:focus {
   border-color: #ef4444;
-  background: #fff5f5;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
 }
 
-.profile-field-error {
+/* ── Field error ── */
+.profile-field-error { font-size: 12px; color: #dc2626; margin: 0; }
+
+/* ── Password checklist ── */
+.profile-pw-rules {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-pw-rules li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   font-size: 12px;
-  color: #dc2626;
-  margin: 0;
 }
 
+.pw-rule-ok   { color: #16a34a; }
+.pw-rule-fail { color: #9ca3af; }
+
+.pw-rule-icon { font-size: 11px; font-weight: 700; width: 14px; text-align: center; }
+
+/* ── Form footer ── */
 .profile-form-footer {
-  margin-top: 24px;
+  margin-top: 20px;
   display: flex;
   justify-content: flex-end;
 }
 
+
 .profile-btn-primary {
-  background: #2563eb;
+  background: #0b2a55;
   color: #ffffff;
   border: none;
   border-radius: 10px;
   padding: 10px 22px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
+  transition: background 0.15s, transform 0.05s;
 }
 
-.profile-btn-primary:hover   { background: #1d4ed8; }
-.profile-btn-primary:active  { transform: scale(0.98); }
+.profile-btn-primary:hover   { background: #144a8a; }
+.profile-btn-primary:active  { transform: scale(0.99); }
 .profile-btn-primary:disabled {
-  background: #93c5fd;
+  background: #6b8ab5;
   cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Password accordion card ── */
+.profile-card-pw { padding: 0; overflow: hidden; }
+
+.profile-pw-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.profile-pw-toggle:hover { background: #f9fafb; }
+
+.profile-pw-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-pw-lock {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f0f4ff;
+  border: 1px solid #dbeafe;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-pw-chevron {
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.profile-pw-chevron.open { transform: rotate(180deg); }
+
+.profile-pw-divider {
+  height: 1px;
+  background: #f0f0f0;
+  margin: 0;
+}
+
+.profile-pw-body { padding: 20px 24px 24px; }
+
+/* ── Footer ── */
+.profile-footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── Secondary button ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.btn.secondary {
+  background: #ffffff;
+  color: #374151;
+  border-color: #e5e7eb;
+}
+
+.btn.secondary:hover { background: #f9fafb; }
+
+/* ── Responsive ── */
+@media (max-width: 780px) {
+  .profile-grid        { grid-template-columns: 1fr; }
+  .profile-name-row    { grid-template-columns: 1fr; }
+  .profile-page        { padding: 20px 16px; }
 }

@@ -1,110 +1,173 @@
+import re
+import uuid
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.db import IntegrityError
 from rest_framework import serializers
-import uuid
 
 User = get_user_model()
 
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+NAME_REGEX = re.compile(r"^[^\W\d_][\w\s\-']*$", re.UNICODE)
+
+def normalize_name(value):
+    return re.sub(r"\s+", " ", value).strip()
+
+
+# ── Serializers ───────────────────────────────────────────────────────────────
 
 class RegisterSerializer(serializers.Serializer):
-    """Sérialiseur pour l'inscription (email + password)"""
-    
-    full_name = serializers.CharField(max_length=255)
-    email = serializers.EmailField()
-    password = serializers.CharField(write_only=True, min_length=8)
-    password_confirm = serializers.CharField(write_only=True, min_length=8)
+    first_name       = serializers.CharField(min_length=2, max_length=50)
+    last_name        = serializers.CharField(min_length=2, max_length=50)
+    email            = serializers.EmailField(max_length=254)
+    password         = serializers.CharField(write_only=True, min_length=8, max_length=128)
+    password_confirm = serializers.CharField(write_only=True, min_length=8, max_length=128)
+
+    def _validate_name(self, value, label):
+        name = normalize_name(value)
+        if len(name) < 2:
+            raise serializers.ValidationError(
+                f"Le {label} doit contenir au moins 2 caractères."
+            )
+        if not NAME_REGEX.match(name):
+            raise serializers.ValidationError(
+                f"Le {label} ne peut contenir que des lettres, tirets et apostrophes."
+            )
+        return name
+
+    def validate_first_name(self, value):
+        return self._validate_name(value, "prénom")
+
+    def validate_last_name(self, value):
+        return self._validate_name(value, "nom")
 
     def validate_email(self, value):
-        """Vérifier que l'email n'existe pas déjà"""
-        email = value.lower().strip()
-        if User.objects.filter(email=email).exists():
-            raise serializers.ValidationError("Un compte avec cet email existe déjà.")
-        return email
+        return value.lower().strip()
+
+    def validate_password(self, value):
+        if not re.search(r"[A-Z]", value):
+            raise serializers.ValidationError(
+                "Le mot de passe doit contenir au moins une majuscule."
+            )
+        if not re.search(r"[0-9]", value):
+            raise serializers.ValidationError(
+                "Le mot de passe doit contenir au moins un chiffre."
+            )
+        if not re.search(r"[^A-Za-z0-9]", value):
+            raise serializers.ValidationError(
+                "Le mot de passe doit contenir au moins un caractère spécial."
+            )
+        validate_password(value)
+        return value
 
     def validate(self, attrs):
-        """Vérifier que les mots de passe correspondent et sont valides"""
-        pw = attrs.get("password")
-        pw2 = attrs.get("password_confirm")
-
-        if pw != pw2:
+        if attrs.get("password") != attrs.get("password_confirm"):
             raise serializers.ValidationError(
                 {"password_confirm": "Les mots de passe ne correspondent pas."}
             )
-
-        # Utiliser les validateurs Django (longueur, common password, etc.)
-        validate_password(pw)
-
         return attrs
 
-    def _generate_unique_matricule(self) -> str:
-        """Générer un matricule unique pour le modèle User"""
-        while True:
-            candidate = f"MAT-{uuid.uuid4().hex[:10].upper()}"
-            if not User.objects.filter(matricule=candidate).exists():
-                return candidate
+    def _generate_unique_matricule(self):
+        return f"MAT-{uuid.uuid4().hex[:16].upper()}"
 
     def create(self, validated_data):
-        """Créer l'utilisateur avec les données validées"""
-        full_name = validated_data["full_name"].strip()
-        email = validated_data["email"].lower().strip()
-        password = validated_data["password"]
-
-        # Séparer le full_name en first_name et last_name
-        parts = full_name.split()
-        if len(parts) == 0:
-            first_name = ""
-            last_name = ""
-        elif len(parts) == 1:
-            first_name = parts[0]
-            last_name = ""
-        else:
-            first_name = parts[0]
-            last_name = " ".join(parts[1:])
+        validated_data.pop("password_confirm", None)
 
         user = User(
-            email=email,
+            email=validated_data["email"],
             matricule=self._generate_unique_matricule(),
-            first_name=first_name,
-            last_name=last_name,
+            first_name=validated_data["first_name"],
+            last_name=validated_data["last_name"],
+            is_staff=False,
+            is_superuser=False,
         )
 
-        # Forcer le rôle à UTILISATEUR (pas d'inscription en GESTIONNAIRE/ADMIN)
         if hasattr(User, "RoleChoices"):
             user.role = User.RoleChoices.UTILISATEUR
-        
-        # Sécurité
-        if hasattr(user, "is_staff"):
-            user.is_staff = False
-        if hasattr(user, "is_superuser"):
-            user.is_superuser = False
 
-        # Hash du mot de passe
-        user.set_password(password)
-        user.save()
+        user.set_password(validated_data["password"])
+
+        try:
+            user.save()
+        except IntegrityError:
+            raise serializers.ValidationError(
+                {"email": "Impossible de créer le compte."}
+            )
+
         return user
 
 
 class LoginSerializer(serializers.Serializer):
-    """Sérialiseur pour le login (email + password)"""
-    
-    email = serializers.EmailField()
-    password = serializers.CharField(write_only=True)
+    email    = serializers.EmailField(max_length=254)
+    password = serializers.CharField(write_only=True, max_length=128)
 
     def validate(self, attrs):
-        """Vérifier les identifiants"""
-        email = attrs.get("email", "").lower().strip()
+        email    = attrs.get("email", "").lower().strip()
         password = attrs.get("password", "")
+
+        generic_error = "Email ou mot de passe incorrect."
 
         try:
             user = User.objects.get(email=email)
         except User.DoesNotExist:
-            raise serializers.ValidationError("Email ou mot de passe incorrect.")
+            raise serializers.ValidationError(generic_error)
 
         if not user.check_password(password):
-            raise serializers.ValidationError("Email ou mot de passe incorrect.")
+            raise serializers.ValidationError(generic_error)
 
         if not user.is_active:
             raise serializers.ValidationError("Cet utilisateur est inactif.")
 
         attrs["user"] = user
         return attrs
+
+
+# ── NEW ───────────────────────────────────────────────────────────────────────
+
+class ChangePasswordSerializer(serializers.Serializer):
+    """Changement de mot de passe pour un utilisateur authentifié."""
+
+    current_password = serializers.CharField(write_only=True, max_length=128)
+    new_password     = serializers.CharField(write_only=True, min_length=8, max_length=128)
+    confirm_password = serializers.CharField(write_only=True, min_length=8, max_length=128)
+
+    def validate_current_password(self, value):
+        user = self.context["request"].user
+        if not user.check_password(value):
+            raise serializers.ValidationError("Le mot de passe actuel est incorrect.")
+        return value
+
+    def validate_new_password(self, value):
+        if not re.search(r"[A-Z]", value):
+            raise serializers.ValidationError(
+                "Le mot de passe doit contenir au moins une majuscule."
+            )
+        if not re.search(r"[0-9]", value):
+            raise serializers.ValidationError(
+                "Le mot de passe doit contenir au moins un chiffre."
+            )
+        if not re.search(r"[^A-Za-z0-9]", value):
+            raise serializers.ValidationError(
+                "Le mot de passe doit contenir au moins un caractère spécial."
+            )
+        validate_password(value)
+        return value
+
+    def validate(self, attrs):
+        if attrs.get("new_password") != attrs.get("confirm_password"):
+            raise serializers.ValidationError(
+                {"confirm_password": "Les mots de passe ne correspondent pas."}
+            )
+        if attrs.get("new_password") == attrs.get("current_password"):
+            raise serializers.ValidationError(
+                {"new_password": "Le nouveau mot de passe doit être différent de l'actuel."}
+            )
+        return attrs
+
+    def save(self):
+        user = self.context["request"].user
+        user.set_password(self.validated_data["new_password"])
+        user.save()
+        return user

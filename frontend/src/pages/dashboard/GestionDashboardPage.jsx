@@ -90,7 +90,7 @@ export default function GestionDashboardPage() {
     <div className="u3-page">
       <div className="u3-container">
         <div className="u3-header">
-          <h1 className="u3-title">Tableau de bord — Gestionnaire</h1>
+          <h1 className="u3-title">Tableau de bord - Gestionnaire</h1>
         </div>
       </div>
 
@@ -102,7 +102,7 @@ export default function GestionDashboardPage() {
             <div className="u3-kpiRow">
               <div className="u3-kpiCard">
                 <div className="u3-statLabel">À traiter</div>
-                <div className="u3-statValue warn">{aTraiter}</div>
+                <div className="u3-statValue urgent">{aTraiter}</div>
               </div>
               <div className="u3-kpiCard">
                 <div className="u3-statLabel">Soumises</div>
@@ -151,7 +151,7 @@ export default function GestionDashboardPage() {
               <table className="u3-table">
                 <thead>
                   <tr>
-                    <th>#</th>
+                    <th>ID</th>
                     <th>Demandeur</th>
                     <th>Titre</th>
                     <th>Type</th>

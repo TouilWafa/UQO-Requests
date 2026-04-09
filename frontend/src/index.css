@@ -1,5 +1,5 @@
 :root {
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
@@ -12,15 +12,6 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  font-weight: 500;
-  color: #1f5fbf;
-  text-decoration: none;
-}
-a:hover {
-  text-decoration: underline;
-}
-
 html,
 body,
 #root {
@@ -31,37 +22,32 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-
-  display: block;
-
   background: #f6f8fb;
   color: #1b2430;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 #root {
   width: 100%;
-  height: 100%;
   margin: 0;
   padding: 0;
   text-align: left;
 }
 
+
 button {
-  border-radius: 10px;
-  border: 1px solid #e5e9f2;
-  padding: 0.6em 1.1em;
-  font-size: 1em;
-  font-weight: 600;
   font-family: inherit;
-  background-color: #ffffff;
+  font-size: inherit;
   cursor: pointer;
 }
-button:hover {
-  border-color: #cbd5e1;
-}
-button:focus,
+
 button:focus-visible {
   outline: 3px solid rgba(31, 95, 191, 0.25);
   outline-offset: 2px;
+}
+
+/* Links inherit color by default — components decide their own link styles. */
+a {
+  color: inherit;
+  text-decoration: none;
 }
