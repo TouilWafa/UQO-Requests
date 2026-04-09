@@ -1,5 +1,16 @@
 from django.db import models
 from django.conf import settings
+from django.core.exceptions import ValidationError
+
+
+def validate_min_length_two(value):
+    if len(value.strip()) < 2:
+        raise ValidationError('Le champ doit contenir au moins 2 caractères')
+    
+def validate_min_length_ten(value):
+    if len(value.strip()) < 10:
+        raise ValidationError('La description doit contenir au moins 10 caractères')
+
 
 
 class Request(models.Model):
@@ -16,8 +27,8 @@ class Request(models.Model):
         LOGICIEL      = "LOGICIEL",      "Logiciel"
         AUTRE         = "AUTRE",         "Autre"
 
-    title       = models.CharField(max_length=255)
-    description = models.TextField()
+    title       = models.CharField(max_length=255, validators=[validate_min_length_two])
+    description = models.TextField(validators=[validate_min_length_ten])
     type        = models.CharField(max_length=30, choices=RequestType.choices)
     status      = models.CharField(
         max_length=20,
