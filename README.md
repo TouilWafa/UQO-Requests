@@ -37,23 +37,6 @@ python manage.py runserver
 Le backend tourne ensuite sur `http://localhost:8000`.
 
 Le projet lit sa configuration PostgreSQL depuis [backend/.env].
-PostgreSQL est obligatoire (plus de fallback SQLite).
-
-Copiez d'abord [backend/.env.example] vers [backend/.env], puis adaptez les valeurs.
-
-Exemple minimal :
-
-```env
-SECRET_KEY=remplace-par-une-cle-longue-et-secrete
-DEBUG=True
-
-DB_ENGINE=django.db.backends.postgresql
-DB_NAME=uqorequests
-DB_USER=uqorequests
-DB_PASSWORD=motdepassefort
-DB_HOST=localhost
-DB_PORT=5432
-```
 
 ### 2. Frontend
 
