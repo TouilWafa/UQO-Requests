@@ -5,6 +5,9 @@ Structure des tests pour le frontend avec Vitest.
 ## Structure
 
 Tests co-located : chaque dossier source (`components/`, `pages/`, `api/`, `utils/`) contient un sous-dossier `__tests__/` avec les tests correspondants.
+Les tests sont répartis à deux endroits :
+1. **Tests co-localisés** : dans `src/**/__tests__/` pour les tests unitaires proches du code
+2. **Tests globaux** : dans `tests/` pour les tests d'intégration et de navigation
 
 ```
 frontend/
@@ -26,7 +29,14 @@ frontend/
 │       ├── __tests__/
 │       │   └── auth.test.js
 └── tests/
+    └── test_messages_erreurs.test.jsx # Tests des messages d'erreur
+    └── test_navigateur.test.jsx # Tests de navigation
+    └── test_rendu.test.jsx # Tests du rendu conditionnel
+    └── CreateRequestPage.test.jsx  # Tests affichage composants 
+    └── Inscription.test.jsx  # Tests affichage composants + validation formulaire 
+    └── ProfilePage.test.jsx 
     └── setup.js  # Configuration et mocks globaux
+     
 ```
 
 ## Commandes
@@ -35,6 +45,9 @@ frontend/
 - `npm run test:ui` - Lancer avec interface graphique Vitest
 - `npm run test:coverage` - Générer rapport de couverture
 - `npm run test:watch` - Mode watch (rechargement automatique)
+
+# Lancer un fichier spécifique
+Ex: npm test -- tests/test_rendu.test.jsx
 
 ## Exemple de test simple
 
