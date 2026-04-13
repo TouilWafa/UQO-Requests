@@ -32,7 +32,11 @@ frontend/
     └── test_messages_erreurs.test.jsx # Tests des messages d'erreur
     └── test_navigateur.test.jsx # Tests de navigation
     └── test_rendu.test.jsx # Tests du rendu conditionnel
+    └── CreateRequestPage.test.jsx  # Tests affichage composants 
+    └── Inscription.test.jsx  # Tests affichage composants + validation formulaire 
+    └── ProfilePage.test.jsx 
     └── setup.js  # Configuration et mocks globaux
+     
 ```
 
 ## Commandes
