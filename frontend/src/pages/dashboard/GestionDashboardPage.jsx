@@ -1,11 +1,10 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 
-import { apiGet, apiPost } from "../../api/apiClient.js";
+import { apiGet } from "../../api/apiClient.js";
 import { adaptRequest } from "../../api/requests";
 import { ErrorAlert } from "../../components/common/ErrorAlert.jsx";
 import Spinner from "../../components/common/Spinner.jsx";
-import { useAuth } from "../../contexts/AuthContext";
 import "./Dashboard.css";
 
 const STATUS_CHIP_CLASS = {
@@ -25,9 +24,6 @@ const STATUS_DOT_CLASS = {
 const STATUS_FILTERS = ["Tous", "Soumise", "En cours", "Approuvée", "Rejetée"];
 
 export default function GestionDashboardPage() {
-  const navigate = useNavigate();
-  const { logout } = useAuth();
-
   const [q,            setQ]            = useState("");
   const [statusFilter, setStatusFilter] = useState("Tous");
   const [requests,     setRequests]     = useState([]);
@@ -80,11 +76,6 @@ export default function GestionDashboardPage() {
   const rejetees   = count("Rejetée");
   const cloturees  = approuvees + rejetees;
   const aTraiter   = soumises + enCours;
-
-  const handleLogout = async () => {
-    try { await apiPost("/api/auth/logout/", {}).catch(() => {}); }
-    finally { logout(); navigate("/login"); }
-  };
 
   return (
     <div className="u3-page">
@@ -195,12 +186,6 @@ export default function GestionDashboardPage() {
                   )}
                 </tbody>
               </table>
-            </div>
-
-            <div className="footer-actions">
-              <button className="btn secondary" onClick={handleLogout} type="button">
-                Se déconnecter
-              </button>
             </div>
 
           </section>
