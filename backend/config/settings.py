@@ -61,6 +61,9 @@ INSTALLED_APPS = [
     "rest_framework",
     "corsheaders",
     "rest_framework_simplejwt",
+    # Optimisation sécurité : activation de la blacklist JWT pour invalider
+    # les refresh tokens à la déconnexion (utilisé par LogoutView)
+    "rest_framework_simplejwt.token_blacklist",
     "apps.users",
     "apps.authentication",
     "apps.requests",
@@ -187,6 +190,20 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ),
     "EXCEPTION_HANDLER": "config.custom_exception_handler.custom_exception_handler",
+    # Optimisation sécurité : throttling global pour limiter le débit des requêtes.
+    # Protège contre les abus et les attaques par force brute.
+    # - anon  : 20 requêtes/minute pour les visiteurs non authentifiés
+    # - user  : 200 requêtes/minute pour les utilisateurs connectés
+    # - login : 5 tentatives/minute sur le endpoint de connexion (voir throttles.py)
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon":  "20/minute",
+        "user":  "200/minute",
+        "login": "5/minute",
+    },
 }
 
 # SimpleJWT Configuration
@@ -198,16 +215,19 @@ REST_FRAMEWORK = {
 from datetime import timedelta
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+    "ACCESS_TOKEN_LIFETIME":  timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
-    "ROTATE_REFRESH_TOKENS": True,
-    "BLACKLIST_AFTER_ROTATION": False,
-    "ALGORITHM": "HS256",
-    "SIGNING_KEY": SECRET_KEY,
-    "VERIFYING_KEY": None,
+    "ROTATE_REFRESH_TOKENS":  True,
+    # Optimisation sécurité : activation de la blacklist après rotation des tokens.
+    # Quand un refresh token est utilisé pour en obtenir un nouveau,
+    # l'ancien est automatiquement blacklisté.
+    "BLACKLIST_AFTER_ROTATION": True,
+    "ALGORITHM":        "HS256",
+    "SIGNING_KEY":      SECRET_KEY,
+    "VERIFYING_KEY":    None,
     "AUTH_HEADER_TYPES": ("Bearer",),
-    "USER_ID_FIELD": "id",
-    "USER_ID_CLAIM": "user_id",
+    "USER_ID_FIELD":    "id",
+    "USER_ID_CLAIM":    "user_id",
     "AUTH_TOKEN_CLASSES": ("rest_framework_simplejwt.tokens.AccessToken",),
     "TOKEN_TYPE_CLAIM": "token_type",
 }

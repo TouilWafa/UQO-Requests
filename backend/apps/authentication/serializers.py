@@ -16,6 +16,34 @@ def normalize_name(value):
     return re.sub(r"\s+", " ", value).strip()
 
 
+def validate_password_strength(value):
+    """
+    Optimisation maintenabilité : fonction centralisée pour la validation
+    de la robustesse du mot de passe.
+
+    Avant cette modification, les règles de validation (majuscule, chiffre,
+    caractère spécial) étaient dupliquées à l'identique dans RegisterSerializer
+    et ChangePasswordSerializer. Toute modification des règles devait être
+    appliquée dans les deux endroits, avec risque d'incohérence.
+
+    Maintenant, les deux serializers délèguent à cette fonction unique.
+    """
+    if not re.search(r"[A-Z]", value):
+        raise serializers.ValidationError(
+            "Le mot de passe doit contenir au moins une majuscule."
+        )
+    if not re.search(r"[0-9]", value):
+        raise serializers.ValidationError(
+            "Le mot de passe doit contenir au moins un chiffre."
+        )
+    if not re.search(r"[^A-Za-z0-9]", value):
+        raise serializers.ValidationError(
+            "Le mot de passe doit contenir au moins un caractère spécial."
+        )
+    validate_password(value)
+    return value
+
+
 # ── Serializers ───────────────────────────────────────────────────────────────
 
 class RegisterSerializer(serializers.Serializer):
@@ -47,20 +75,8 @@ class RegisterSerializer(serializers.Serializer):
         return value.lower().strip()
 
     def validate_password(self, value):
-        if not re.search(r"[A-Z]", value):
-            raise serializers.ValidationError(
-                "Le mot de passe doit contenir au moins une majuscule."
-            )
-        if not re.search(r"[0-9]", value):
-            raise serializers.ValidationError(
-                "Le mot de passe doit contenir au moins un chiffre."
-            )
-        if not re.search(r"[^A-Za-z0-9]", value):
-            raise serializers.ValidationError(
-                "Le mot de passe doit contenir au moins un caractère spécial."
-            )
-        validate_password(value)
-        return value
+        # Délègue à la fonction centralisée
+        return validate_password_strength(value)
 
     def validate(self, attrs):
         if attrs.get("password") != attrs.get("password_confirm"):
@@ -124,8 +140,6 @@ class LoginSerializer(serializers.Serializer):
         return attrs
 
 
-# ── NEW ───────────────────────────────────────────────────────────────────────
-
 class ChangePasswordSerializer(serializers.Serializer):
     """Changement de mot de passe pour un utilisateur authentifié."""
 
@@ -140,20 +154,8 @@ class ChangePasswordSerializer(serializers.Serializer):
         return value
 
     def validate_new_password(self, value):
-        if not re.search(r"[A-Z]", value):
-            raise serializers.ValidationError(
-                "Le mot de passe doit contenir au moins une majuscule."
-            )
-        if not re.search(r"[0-9]", value):
-            raise serializers.ValidationError(
-                "Le mot de passe doit contenir au moins un chiffre."
-            )
-        if not re.search(r"[^A-Za-z0-9]", value):
-            raise serializers.ValidationError(
-                "Le mot de passe doit contenir au moins un caractère spécial."
-            )
-        validate_password(value)
-        return value
+        # Délègue à la fonction centralisée
+        return validate_password_strength(value)
 
     def validate(self, attrs):
         if attrs.get("new_password") != attrs.get("confirm_password"):

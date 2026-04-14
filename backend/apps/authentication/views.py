@@ -4,8 +4,10 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
 
 from .serializers import ChangePasswordSerializer, LoginSerializer, RegisterSerializer
+from config.throttles import LoginRateThrottle
 
 User = get_user_model()
 
@@ -28,6 +30,9 @@ class RegisterView(APIView):
 class LoginView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
+    # Optimisation sécurité : limitation à 5 tentatives/minute par IP
+    # pour protéger contre les attaques par force brute
+    throttle_classes = [LoginRateThrottle]
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -57,6 +62,26 @@ class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        # Optimisation sécurité : blacklist du refresh token à la déconnexion.
+        # Avant cette modification, le logout retournait uniquement un message
+        # de succès sans invalider le token côté serveur. Un token intercepté
+        # pouvait être réutilisé jusqu'à son expiration (7 jours).
+        # Maintenant, le refresh token est ajouté à la liste noire en base de
+        # données et ne peut plus générer de nouveaux access tokens.
+        refresh_token = request.data.get("refresh")
+        if not refresh_token:
+            return Response(
+                {"detail": "Le refresh token est requis."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+        except TokenError:
+            return Response(
+                {"detail": "Token invalide ou déjà expiré."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         return Response({"message": "Logout réussi."}, status=status.HTTP_200_OK)
 
 
