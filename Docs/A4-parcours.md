@@ -159,3 +159,6 @@ L’écran de détails pour le gestionnaire doit :
 - Permettre d’effectuer des actions métier (changement de statut, ajout de commentaire, etc.), qui devront automatiquement :
   - mettre à jour l’entité `Demande` ;
   - ajouter une ligne correspondante dans `HistoriqueDemande`.
+
+  Je présente la dessous une ebauche de la base de donnée : 
+  

@@ -18,21 +18,35 @@ class RequestCommentListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def _get_request(self):
-        demande = get_object_or_404(Request, pk=self.kwargs["request_id"])
-        user    = self.request.user
+        # Optimisation : mise en cache de la demande sur l'instance de la vue.
+        # Sans ce cache, get_object_or_404 était appelé deux fois dans le même
+        # cycle (une fois dans get_queryset, une fois dans perform_create),
+        # générant deux requêtes SQL identiques pour charger la même demande.
+        if not hasattr(self, "_demande_cache"):
+            demande = get_object_or_404(Request, pk=self.kwargs["request_id"])
+            user    = self.request.user
 
-        if user.role not in ["GESTIONNAIRE", "ADMIN"] and demande.owner_id != user.id:
-            raise PermissionDenied(
-                "Vous ne pouvez pas accéder aux commentaires de cette demande."
-            )
-        return demande
+            if user.role not in ["GESTIONNAIRE", "ADMIN"] and demande.owner_id != user.id:
+                raise PermissionDenied(
+                    "Vous ne pouvez pas accéder aux commentaires de cette demande."
+                )
+            self._demande_cache = demande
+
+        return self._demande_cache
 
     def get_queryset(self):
         demande = self._get_request()
-        return Commentaire.objects.filter(demande=demande).order_by("date_de_creation")
+        # Optimisation : select_related("user") évite les requêtes N+1
+        # sur les champs auteur_nom, auteur_role dans CommentaireSerializer
+        return (
+            Commentaire.objects
+            .filter(demande=demande)
+            .select_related("user")
+            .order_by("date_de_creation")
+        )
 
     def perform_create(self, serializer):
-        demande = self._get_request()
+        demande = self._get_request()  # réutilise le cache — pas de nouvelle requête SQL
         comment = serializer.save(user=self.request.user, demande=demande)
 
         # Log COMMENTAIRE event in history

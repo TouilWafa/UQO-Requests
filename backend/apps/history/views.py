@@ -27,4 +27,12 @@ class RequestHistoryView(generics.ListAPIView):
                 "Vous ne pouvez pas accéder à l'historique de cette demande."
             )
 
-        return Historique.objects.filter(demande=demande).order_by("date_changement")
+        # Optimisation : select_related("user") évite les requêtes N+1
+        # si le serializer affiche des informations sur l'utilisateur
+        # qui a effectué chaque action de l'historique
+        return (
+            Historique.objects
+            .filter(demande=demande)
+            .select_related("user")
+            .order_by("date_changement")
+        )

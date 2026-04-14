@@ -25,9 +25,12 @@ class RequestListView(ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
+        # Optimisation : select_related("owner") évite les requêtes N+1
+        # sur les champs owner_nom dans le serializer
+        qs = Request.objects.select_related("owner")
         if user.role in ["GESTIONNAIRE", "ADMIN"]:
-            return Request.objects.all().order_by("-created_at")
-        return Request.objects.filter(owner=user).order_by("-created_at")
+            return qs.order_by("-created_at")
+        return qs.filter(owner=user).order_by("-created_at")
 
     def perform_create(self, serializer):
         instance = serializer.save(owner=self.request.user)
@@ -52,9 +55,12 @@ class RequestDetailView(RetrieveAPIView):
 
     def get_queryset(self):
         user = self.request.user
+        # Optimisation : select_related("owner") évite une requête SQL supplémentaire
+        # pour charger le propriétaire lors de l'affichage du détail
+        qs = Request.objects.select_related("owner")
         if user.role in ["GESTIONNAIRE", "ADMIN"]:
-            return Request.objects.all()
-        return Request.objects.filter(owner=user)
+            return qs
+        return qs.filter(owner=user)
 
 
 class RequestViewSet(viewsets.ViewSet):
