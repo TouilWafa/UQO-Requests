@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from apps.requests.models import Request
 from apps.history.models import Historique
 from apps.comments.models import Commentaire
+from config.custom_exception_handler import standardized_error_response
 from .serializers import (
     RequestListSerializer,
     RequestSerializer,
@@ -73,30 +74,34 @@ class RequestViewSet(viewsets.ViewSet):
         """
         instance = self._get_object(pk)
         if instance is None:
-            return Response(
-                {"detail": "Demande non trouvée."},
-                status=status.HTTP_404_NOT_FOUND,
+            return standardized_error_response(
+                status.HTTP_404_NOT_FOUND,
+                "Demande non trouvée.",
+                None,
             )
 
         user = request.user
         if user.role not in ["GESTIONNAIRE", "ADMIN"] and instance.owner != user:
-            return Response(
-                {"detail": "Accès refusé : vous ne pouvez modifier que vos propres demandes."},
-                status=status.HTTP_403_FORBIDDEN,
+            return standardized_error_response(
+                status.HTTP_403_FORBIDDEN,
+                "Accès refusé : vous ne pouvez modifier que vos propres demandes.",
+                None,
             )
 
         if user.role == "UTILISATEUR" and instance.status != Request.RequestStatus.SOUMISE:
-            return Response(
-                {"detail": "Modification interdite : seule une demande soumise peut être modifiée."},
-                status=status.HTTP_403_FORBIDDEN,
+            return standardized_error_response(
+                status.HTTP_403_FORBIDDEN,
+                "Modification interdite : seule une demande soumise peut être modifiée.",
+                None,
             )
 
         allowed_fields = ["title", "description", "type"]
         update_data = {f: request.data[f] for f in allowed_fields if f in request.data}
         if not update_data:
-            return Response(
-                {"detail": "Aucun champ valide à mettre à jour."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return standardized_error_response(
+                status.HTTP_400_BAD_REQUEST,
+                "Aucun champ valide à mettre à jour.",
+                None,
             )
 
         serializer = RequestSerializer(instance, data=update_data, partial=True)
@@ -116,15 +121,17 @@ class RequestViewSet(viewsets.ViewSet):
         """
         instance = self._get_object(pk)
         if instance is None:
-            return Response(
-                {"detail": "Demande non trouvée."},
-                status=status.HTTP_404_NOT_FOUND,
+            return standardized_error_response(
+                status.HTTP_404_NOT_FOUND,
+                "Demande non trouvée.",
+                None,
             )
 
         if request.user.role not in ["GESTIONNAIRE", "ADMIN"]:
-            return Response(
-                {"detail": "Accès refusé : seul un gestionnaire peut changer le statut."},
-                status=status.HTTP_403_FORBIDDEN,
+            return standardized_error_response(
+                status.HTTP_403_FORBIDDEN,
+                "Accès refusé : seul un gestionnaire peut changer le statut.",
+                None,
             )
 
         serializer = RequestStatusChangeSerializer(data=request.data)
@@ -135,9 +142,10 @@ class RequestViewSet(viewsets.ViewSet):
         old_status = instance.status
 
         if new_status == old_status:
-            return Response(
-                {"detail": "Le nouveau statut doit être différent de l'ancien."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return standardized_error_response(
+                status.HTTP_400_BAD_REQUEST,
+                "Le nouveau statut doit être différent de l'ancien.",
+                None,
             )
 
         RS = Request.RequestStatus
@@ -158,9 +166,10 @@ class RequestViewSet(viewsets.ViewSet):
         new_label = STATUS_LABELS.get(new_status, new_status)
 
         if new_status not in allowed_transitions.get(old_status, set()):
-            return Response(
-                {"detail": f"Transition interdite : {old_label} → {new_label}."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return standardized_error_response(
+                status.HTTP_400_BAD_REQUEST,
+                f"Transition interdite : {old_label} → {new_label}.",
+                None,
             )
 
         instance.status = new_status

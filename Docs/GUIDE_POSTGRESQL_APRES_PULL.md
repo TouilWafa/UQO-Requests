@@ -39,6 +39,15 @@ sudo apt install postgresql postgresql-contrib
 
 ## 4. Creer l'utilisateur et la base locale
 
+Le plus simple est d'utiliser le script du projet :
+
+```bash
+bash backend/scripts/setup_postgres.sh
+```
+
+Le script suppose que PostgreSQL est deja installe et qu'il peut se relancer avec `sudo -u postgres` si besoin.
+Si vous preferez tout faire manuellement, adaptez les commandes a votre installation locale.
+
 
 
 ## 5. Configurer `backend/.env`

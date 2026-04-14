@@ -3,6 +3,20 @@ from rest_framework.exceptions import NotAuthenticated, AuthenticationFailed
 from rest_framework.response import Response
 from rest_framework import status
 
+
+def standardized_error_response(status_code, message, details=None):
+    return Response(
+        {
+            "success": False,
+            "error": {
+                "code": status_code,
+                "message": message,
+                "details": details,
+            },
+        },
+        status=status_code,
+    )
+
 def custom_exception_handler(exc, context):
     """
     Standardise toutes les réponses d'erreur de l'API pour F4.
@@ -22,16 +36,10 @@ def custom_exception_handler(exc, context):
     
     # cas pre-existant d'erreur d'authentification (401)
     if isinstance(exc, (NotAuthenticated, AuthenticationFailed)):
-        return Response(
-            {
-                "success": False,
-                "error": {
-                    "code": status.HTTP_401_UNAUTHORIZED,
-                    "message": "Authentification requise. Veuillez vous connecter.",
-                    "details": None
-                }
-            },
-            status=status.HTTP_401_UNAUTHORIZED,
+        return standardized_error_response(
+            status.HTTP_401_UNAUTHORIZED,
+            "Authentification requise. Veuillez vous connecter.",
+            None,
         )
     
     # format standardise pour autres erreurs

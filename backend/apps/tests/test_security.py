@@ -17,16 +17,19 @@ class SecurityTestCase(TestCase):
         self.user = User.objects.create_user(
             email="user@test.com",
             password="testpass123",
+            matricule="MAT-SEC-USER-001",
             role="UTILISATEUR"
         )
         self.manager = User.objects.create_user(
             email="manager@test.com",
             password="testpass123",
+            matricule="MAT-SEC-MANAGER-001",
             role="GESTIONNAIRE"
         )
         self.admin = User.objects.create_user(
             email="admin@test.com",
             password="testpass123",
+            matricule="MAT-SEC-ADMIN-001",
             role="ADMIN"
         )
         
@@ -50,8 +53,9 @@ class SecurityTestCase(TestCase):
         "test d'utilisateur simple essayant de changer le statut"
         self.client.force_authenticate(user=self.user)
         response = self.client.patch(
-            f"/api/requests/{self.request.id}/change-status/",
-            {"status": "EN_COURS"}
+            f"/api/requests/{self.request.id}/status/",
+            {"status": "EN_COURS"},
+            format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertFalse(response.data["success"])
@@ -61,8 +65,9 @@ class SecurityTestCase(TestCase):
         "test de gestionnaire changeant de statut"
         self.client.force_authenticate(user=self.manager)
         response = self.client.patch(
-            f"/api/requests/{self.request.id}/change-status/",
-            {"status": "EN_COURS"}
+            f"/api/requests/{self.request.id}/status/",
+            {"status": "EN_COURS"},
+            format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         
@@ -83,12 +88,14 @@ class SecurityTestCase(TestCase):
         other_user = User.objects.create_user(
             email="other@test.com",
             password="testpass123",
+            matricule="MAT-SEC-OTHER-001",
             role="UTILISATEUR"
         )
         self.client.force_authenticate(user=other_user)
         response = self.client.put(
-            f"/api/requests/{self.request.id}/",
-            {"title": "Hacked"}
+            f"/api/requests/{self.request.id}/edit/",
+            {"title": "Hacked"},
+            format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         
@@ -96,8 +103,9 @@ class SecurityTestCase(TestCase):
         "Test pour format standardise d'erreur"
         self.client.force_authenticate(user=self.user)
         response = self.client.patch(
-            f"/api/requests/{self.request.id}/change-status/",
-            {"status": "EN_COURS"}
+            f"/api/requests/{self.request.id}/status/",
+            {"status": "EN_COURS"},
+            format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertIn("success", response.data)
