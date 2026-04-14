@@ -83,6 +83,31 @@ Le frontend est accessible sur `http://localhost:5173`.
 
 - `GET /api/requests/{request_id}/comments/`
 - `POST /api/requests/{request_id}/comments/`
+## Gestion des erreurs API
+Toutes les erreurs retournees par l'API suivent ce format standardise:
+{
+  "success": false,
+  "error": {
+    "code": 403,
+    "message": "Acces refuse : seul un gestionnaire peut changer le statut.",
+    "details": null
+  }
+}
+### Codes HTTP
+Code  |   signification  |         message
+- 400 : requete invalide | donnees invalides, transition invalide
+- 401 : non authentifie  | authentification requise
+- 403 : acces interdit   | permissions insuffisantes
+- 404 : non trouve       | ressource inexistante
+- 500 : erreur serveur   | une erreur est survenue
+### Permissions
+Action                         | UTILISATEUR |  GESTIONNAIRE
+- Voir ses demandes            |     oui     |     oui     
+- Voir toutes les demandes     |     non     |     oui     
+- Changer statut               |     oui     |     oui     
+- Voir la liste d'utilisateurs |     non     |     oui     
+### Tests de securite
+Les tests automatisent la validation des acces et du format d'erreur
 
 ## Tests
 
