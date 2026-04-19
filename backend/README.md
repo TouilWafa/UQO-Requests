@@ -52,10 +52,10 @@ Exemple :
 ```env
 SECRET_KEY=remplace-par-une-cle-longue-et-secrete
 DEBUG=True
-
+DB_ENGINE=django.db.backends.postgresql
 DB_NAME=uqorequests
 DB_USER=uqorequests
-DB_PASSWORD=Uqo12345
+DB_PASSWORD= motdepassefort
 DB_HOST=localhost
 DB_PORT=5432
 ```
