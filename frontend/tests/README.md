@@ -92,3 +92,52 @@ vi.mock('../../api/requests.js', () => ({
 - [Vitest](https://vitest.dev/)
 - [React Testing Library](https://testing-library.com/react)
 - [@testing-library/jest-dom](https://github.com/testing-library/jest-dom)
+
+## Tests commentaires
+
+Le fichier `tests/RequestDetailPage.test.jsx` a ete ajoute pour couvrir les commentaires sur la page detail.
+
+Commande utilisee :
+
+```powershell
+.\node_modules\.bin\vitest.cmd run tests\RequestDetailPage.test.jsx --reporter=verbose
+```
+
+Cas couverts :
+
+- affichage des commentaires recus
+- affichage du message vide si aucun commentaire n'existe
+- ajout d'un commentaire depuis la page detail
+- desactivation de l'envoi si le champ est vide
+
+## Notes complementaires sur les tests commentaires
+
+Le fichier `tests/RequestDetailPage.test.jsx` a ete ajoute pour couvrir la partie visible de la fonctionnalite commentaires sans modifier la page elle-meme.
+
+L'idee etait de tester le comportement utilisateur reel :
+
+- ce que la page affiche apres le chargement
+- ce qui se passe quand la liste des commentaires est vide
+- ce qui se passe quand un utilisateur saisit un commentaire et clique sur `Envoyer`
+- ce qui se passe quand le champ de saisie est vide ou contient uniquement des espaces
+
+Le test repose sur plusieurs mocks pour isoler l'interface :
+
+- `apiGet` est mocke pour simuler le chargement de la demande, de l'historique et des commentaires
+- `apiPost` est mocke pour simuler l'ajout d'un commentaire
+- `useAuth` est mocke pour simuler un utilisateur connecte
+- `MemoryRouter` est utilise pour rendre la page dans le contexte d'une route `/demandes/:id`
+
+Approche: 
+
+- test centre sur le comportement visible
+- utilisation de `render`, `screen`, `waitFor` et `userEvent`
+- isolation des dependances externes avec `vi.mock(...)`
+
+Commande recommandee pour obtenir une sortie claire test par test :
+
+```powershell
+.\node_modules\.bin\vitest.cmd run tests\RequestDetailPage.test.jsx --reporter=verbose
+```
+
+
