@@ -134,7 +134,7 @@ Approche:
 - utilisation de `render`, `screen`, `waitFor` et `userEvent`
 - isolation des dependances externes avec `vi.mock(...)`
 
-Commande recommandee pour obtenir une sortie claire test par test :
+La commande recommandee pour obtenir une sortie claire test par test :
 
 ```powershell
 .\node_modules\.bin\vitest.cmd run tests\RequestDetailPage.test.jsx --reporter=verbose

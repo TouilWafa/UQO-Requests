@@ -165,7 +165,7 @@ Les tests ajoutes dans `apps/tests/test_comments_api.py` suivent une logique de 
 - `Act` : execution des requetes `GET` ou `POST` sur l'endpoint `/api/requests/<id>/comments/`
 - `Assert` : verification du code de statut, du contenu repondu et des effets en base
 
-Ces tests servent a proteger les points suivants :
+Ces tests servent a couvrir les points suivants :
 
 - l'ajout d'un commentaire fonctionne pour un proprietaire legitime
 - la consultation fonctionne pour les roles autorises
